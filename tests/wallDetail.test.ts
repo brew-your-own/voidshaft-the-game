@@ -1,4 +1,4 @@
-import { BufferGeometry, Color, Mesh, ShaderLib, Vector3 } from 'three';
+import { type BufferGeometry, Color, Mesh, ShaderLib, Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
 import { bilerp, SIDE } from '../src/level/geometry';
 import { Level } from '../src/level/Level';
@@ -32,7 +32,8 @@ describe('panelPlates', () => {
 
   it('measures plate size across the seams on sheared faces', () => {
     // 30° shear: seams along v are 2 × sin(60°) apart, not 2.
-    const eu = v(2, 0, 0), ev = v(Math.cos(Math.PI / 3) * 2, Math.sin(Math.PI / 3) * 2, 0);
+    const eu = v(2, 0, 0),
+      ev = v(Math.cos(Math.PI / 3) * 2, Math.sin(Math.PI / 3) * 2, 0);
     const p = panelPlates(parallelogram(v(1, 2, 3), eu, ev), 2);
     expect(p.count).toEqual([1, 1]);
     expect(p.size[0]).toBeCloseTo(2 * Math.sin(Math.PI / 3));
@@ -43,7 +44,8 @@ describe('panelPlates', () => {
     const rng = mulberry32(7);
     const target = WALL_DETAIL_TUNING.plateSize;
     for (let n = 0; n < 500; n++) {
-      const lu = 0.6 + rng() * 8, lv = 0.6 + rng() * 6;
+      const lu = 0.6 + rng() * 8,
+        lv = 0.6 + rng() * 6;
       const eu = v(lu, (rng() - 0.5) * 1.5, (rng() - 0.5) * 1.5).setLength(lu);
       const ev = v((rng() - 0.5) * 1.5, lv, (rng() - 0.5) * 1.5).setLength(lv);
       const { count, size } = panelPlates(parallelogram(v(rng(), rng(), rng()), eu, ev), target);
@@ -53,7 +55,7 @@ describe('panelPlates', () => {
           expect(count[a]).toBe(1);
         } else {
           // Whole plates within ±50 % of the target, minus the shear factor.
-          expect(size[a]).toBeGreaterThan(target / 1.5 * 0.85);
+          expect(size[a]).toBeGreaterThan((target / 1.5) * 0.85);
           expect(size[a]).toBeLessThan(target * 1.5);
         }
       }
@@ -78,7 +80,9 @@ describe('WallSink', () => {
     expect(g.getAttribute('wallPanel').count).toBe(n);
     expect(g.getAttribute('wallAccent').count).toBe(n);
 
-    const pos = g.getAttribute('position'), uv = g.getAttribute('wallUv'), panel = g.getAttribute('wallPanel');
+    const pos = g.getAttribute('position'),
+      uv = g.getAttribute('wallUv'),
+      panel = g.getAttribute('wallPanel');
     for (let i = 0; i < 12; i++) {
       const expected = bilerp(q, uv.getX(i) / uv.getZ(i), uv.getY(i) / uv.getW(i));
       expect(v(pos.getX(i), pos.getY(i), pos.getZ(i)).distanceTo(expected)).toBeLessThan(1e-5);
@@ -106,7 +110,10 @@ describe('door hazard edges', () => {
 
   it('finds the wall edges shared with a door portal, from both sides', () => {
     const { level, a, m } = neck();
-    for (const [seg, door] of [[a, SIDE.FRONT], [m, SIDE.BACK]]) {
+    for (const [seg, door] of [
+      [a, SIDE.FRONT],
+      [m, SIDE.BACK],
+    ]) {
       for (const side of [SIDE.LEFT, SIDE.RIGHT, SIDE.BOTTOM, SIDE.TOP]) {
         const edges = doorEdges(level, seg, side);
         expect(edges).toHaveLength(1);

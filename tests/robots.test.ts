@@ -1,7 +1,7 @@
 import { Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
 import { ProjectileSystem, WEAPON_TUNING } from '../src/combat/Projectiles';
-import { NO_EFFECTS, type Damageable } from '../src/combat/types';
+import { type Damageable, NO_EFFECTS } from '../src/combat/types';
 import { Robot, type RobotWorld } from '../src/entities/robots/Robot';
 import { ROBOT_TUNING } from '../src/entities/robots/tuning';
 import { SIDE } from '../src/level/geometry';
@@ -30,7 +30,10 @@ class Quarry implements Damageable {
   readonly velocity = new Vector3();
   alive = true;
   shield = 100;
-  constructor(readonly position: Vector3, public segment: number) {}
+  constructor(
+    readonly position: Vector3,
+    public segment: number,
+  ) {}
   damage(amount: number): void {
     this.shield -= amount;
   }
@@ -50,7 +53,13 @@ function setup(level: Level, player: Quarry) {
   const damageables: Damageable[] = [player];
   const projectiles = new ProjectileSystem(level, NO_EFFECTS, () => damageables);
   const world: RobotWorld = {
-    level, projectiles, effects: NO_EFFECTS, player, robots, rng: rng(), onDeath: (r) => deaths.push(r),
+    level,
+    projectiles,
+    effects: NO_EFFECTS,
+    player,
+    robots,
+    rng: rng(),
+    onDeath: (r) => deaths.push(r),
   };
   const add = (type: RobotType, seg: number, pos: Vector3) => {
     const r = new Robot(type, { type, segment: seg, position: [pos.x, pos.y, pos.z] }, world);

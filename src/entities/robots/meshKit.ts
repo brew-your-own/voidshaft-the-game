@@ -1,7 +1,17 @@
 /** Building blocks for flat-shaded robot models: hulls, plates, LED strips, spikes. */
 import {
-  BoxGeometry, type BufferGeometry, ConeGeometry, ExtrudeGeometry, Group, type Material, Matrix4, Mesh, type Object3D,
-  Shape, Vector2, Vector3,
+  BoxGeometry,
+  type BufferGeometry,
+  ConeGeometry,
+  ExtrudeGeometry,
+  Group,
+  type Material,
+  Matrix4,
+  Mesh,
+  type Object3D,
+  Shape,
+  Vector2,
+  Vector3,
 } from 'three';
 import { ConvexGeometry } from 'three/addons/geometries/ConvexGeometry.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
@@ -14,7 +24,16 @@ const Y = new Vector3(0, 1, 0);
 
 /** Convex hull of the points; with `mirror`, each point is also added with -x. */
 export function hull(points: P3[], material: Material, mirror = true): Mesh {
-  const all = mirror ? points.flatMap(([x, y, z]) => (x === 0 ? [[x, y, z]] : [[x, y, z], [-x, y, z]])) : points;
+  const all = mirror
+    ? points.flatMap(([x, y, z]) =>
+        x === 0
+          ? [[x, y, z]]
+          : [
+              [x, y, z],
+              [-x, y, z],
+            ],
+      )
+    : points;
   return new Mesh(new ConvexGeometry(all.map(([x, y, z]) => new Vector3(x, y, z))), material);
 }
 
@@ -33,7 +52,8 @@ export const mirrorOutline = (o: P2[]): P2[] => o.map(([x, f]) => [-x, f] as P2)
 
 /** A thin box from a to b, for LED strips and struts. */
 export function strip(a: P3, b: P3, width: number, material: Material, height = width): Mesh {
-  const va = new Vector3(...a), vb = new Vector3(...b);
+  const va = new Vector3(...a),
+    vb = new Vector3(...b);
   const dir = vb.clone().sub(va);
   const m = new Mesh(new BoxGeometry(width, height, dir.length()), material);
   m.position.copy(va).add(vb).multiplyScalar(0.5);
@@ -57,7 +77,9 @@ export function spike(at: Vector3, dir: Vector3, radius: number, length: number,
 }
 
 /** Unique unit vertex directions of a polyhedron geometry. */
-export function directions(geometry: { getAttribute(name: 'position'): { count: number } & Parameters<Vector3['fromBufferAttribute']>[0] }): Vector3[] {
+export function directions(geometry: {
+  getAttribute(name: 'position'): { count: number } & Parameters<Vector3['fromBufferAttribute']>[0];
+}): Vector3[] {
   const pos = geometry.getAttribute('position');
   const out: Vector3[] = [];
   for (let i = 0; i < pos.count; i++) {
@@ -97,7 +119,8 @@ function collapse(node: Object3D, keep: Set<Object3D>): void {
       if (keep.has(child)) continue;
       if (child instanceof Mesh) {
         const g: BufferGeometry = child.geometry.index ? child.geometry.toNonIndexed() : child.geometry.clone();
-        for (const name of Object.keys(g.attributes)) if (name !== 'position' && name !== 'normal') g.deleteAttribute(name);
+        for (const name of Object.keys(g.attributes))
+          if (name !== 'position' && name !== 'normal') g.deleteAttribute(name);
         if (!g.getAttribute('normal')) g.computeVertexNormals();
         g.applyMatrix4(new Matrix4().multiplyMatrices(toNode, child.matrixWorld));
         const mat = child.material as Material;

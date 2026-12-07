@@ -1,4 +1,14 @@
-import { BackSide, BoxGeometry, Color, Mesh, MeshBasicMaterial, PMREMGenerator, Scene, type Texture, type WebGLRenderer } from 'three';
+import {
+  BackSide,
+  BoxGeometry,
+  Color,
+  Mesh,
+  MeshBasicMaterial,
+  PMREMGenerator,
+  Scene,
+  type Texture,
+  type WebGLRenderer,
+} from 'three';
 import { PALETTE } from './palette';
 
 /**
@@ -20,7 +30,10 @@ export function createNeonEnvironment(renderer: WebGLRenderer): Texture {
     [0x223355, 1.5, [14, 0.2, 14], [0, -5.9, 0]], // dim floor glow
   ];
   for (const [color, strength, size, pos] of panels) {
-    const m = new Mesh(new BoxGeometry(...size), new MeshBasicMaterial({ color: new Color(color).multiplyScalar(strength) }));
+    const m = new Mesh(
+      new BoxGeometry(...size),
+      new MeshBasicMaterial({ color: new Color(color).multiplyScalar(strength) }),
+    );
     m.position.set(...pos);
     scene.add(m);
   }

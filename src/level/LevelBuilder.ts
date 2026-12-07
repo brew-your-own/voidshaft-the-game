@@ -1,7 +1,20 @@
 import { Vector3 } from 'three';
-import { BOX_SIGNS, OPPOSITE, SIDE_VERTS, partnerVertex } from './geometry';
+import { BOX_SIGNS, OPPOSITE, partnerVertex, SIDE_VERTS } from './geometry';
 import type {
-  DoorData, KeyColor, LevelTheme, KeyData, LevelData, ReactorData, LightData, PickupData, PickupKind, RobotData, RobotType, SegmentData, TargetData, Vec3,
+  DoorData,
+  KeyColor,
+  KeyData,
+  LevelData,
+  LevelTheme,
+  LightData,
+  PickupData,
+  PickupKind,
+  ReactorData,
+  RobotData,
+  RobotType,
+  SegmentData,
+  TargetData,
+  Vec3,
 } from './types';
 
 /** A reactor pylon in a segment of its own (e.g. a neighbouring room cell). */
@@ -39,11 +52,9 @@ export class LevelBuilder {
 
   addBox(center: Vec3, size: Vec3, color: number): number {
     const verts = BOX_SIGNS.map(([sx, sy, sz]) =>
-      this.addVertex(new Vector3(
-        center[0] + (sx * size[0]) / 2,
-        center[1] + (sy * size[1]) / 2,
-        center[2] + (sz * size[2]) / 2,
-      )),
+      this.addVertex(
+        new Vector3(center[0] + (sx * size[0]) / 2, center[1] + (sy * size[1]) / 2, center[2] + (sz * size[2]) / 2),
+      ),
     );
     return this.addSegment(verts, color);
   }
@@ -64,8 +75,13 @@ export class LevelBuilder {
     for (const lv of sideVerts) {
       const shared = parent.verts[lv];
       verts[partnerVertex(side, lv)] = shared;
-      const p = this.vertices[shared].clone().sub(faceCenter).multiplyScalar(scale)
-        .add(faceCenter).addScaledVector(normal, opts.length).add(shift);
+      const p = this.vertices[shared]
+        .clone()
+        .sub(faceCenter)
+        .multiplyScalar(scale)
+        .add(faceCenter)
+        .addScaledVector(normal, opts.length)
+        .add(shift);
       verts[lv] = this.addVertex(p);
     }
     const child = this.addSegment(verts, opts.color ?? parent.color);
@@ -83,7 +99,9 @@ export class LevelBuilder {
     const c = this.center(seg);
     this.lights.push({
       position: [c.x + offset[0], c.y + offset[1], c.z + offset[2]],
-      color, intensity, distance,
+      color,
+      intensity,
+      distance,
     });
   }
 
@@ -93,9 +111,9 @@ export class LevelBuilder {
       throw new Error(`Segment ${seg} side ${side} is a wall, not a portal`);
     }
     const child = this.segments[seg].children[side];
-    const taken = this.doors.some((d) =>
-      (d.segment === seg && d.side === side) ||
-      (d.segment === child && d.side === OPPOSITE[side]));
+    const taken = this.doors.some(
+      (d) => (d.segment === seg && d.side === side) || (d.segment === child && d.side === OPPOSITE[side]),
+    );
     if (taken) throw new Error(`Portal ${seg}:${side} already has a door`);
     this.doors.push({ segment: seg, side, key });
   }
@@ -117,10 +135,14 @@ export class LevelBuilder {
   reactor(seg: number, offset: Vec3, pylons: (Vec3 | PylonPlacement)[], countdown: number): void {
     const p = this.at(seg, offset);
     this.reactorData = {
-      segment: seg, position: p, countdown,
-      pylons: pylons.map((o) => Array.isArray(o)
-        ? { segment: seg, position: [p[0] + o[0], p[1] + o[1], p[2] + o[2]] as Vec3 }
-        : { segment: o.segment, position: this.at(o.segment, o.offset ?? [0, 0, 0]) }),
+      segment: seg,
+      position: p,
+      countdown,
+      pylons: pylons.map((o) =>
+        Array.isArray(o)
+          ? { segment: seg, position: [p[0] + o[0], p[1] + o[1], p[2] + o[2]] as Vec3 }
+          : { segment: o.segment, position: this.at(o.segment, o.offset ?? [0, 0, 0]) },
+      ),
     };
   }
 
@@ -134,7 +156,8 @@ export class LevelBuilder {
    * must share its four vertices with the opposite side of `b`.
    */
   link(a: number, side: number, b: number): void {
-    const sa = this.segments[a], sb = this.segments[b];
+    const sa = this.segments[a],
+      sb = this.segments[b];
     if (sa.children[side] !== -1 || sb.children[OPPOSITE[side]] !== -1) {
       throw new Error(`Portal ${a}:${side} → ${b} is already connected`);
     }
@@ -169,9 +192,7 @@ export class LevelBuilder {
   }
 
   center(seg: number): Vector3 {
-    return this.segments[seg].verts
-      .reduce((acc, i) => acc.add(this.vertices[i]), new Vector3())
-      .multiplyScalar(1 / 8);
+    return this.segments[seg].verts.reduce((acc, i) => acc.add(this.vertices[i]), new Vector3()).multiplyScalar(1 / 8);
   }
 
   build(name: string, startSeg: number, forward: Vec3): LevelData {
@@ -193,10 +214,7 @@ export class LevelBuilder {
   }
 
   private outwardNormal(seg: number, quad: Vector3[], faceCenter: Vector3): Vector3 {
-    const n = new Vector3()
-      .subVectors(quad[2], quad[0])
-      .cross(new Vector3().subVectors(quad[3], quad[1]))
-      .normalize();
+    const n = new Vector3().subVectors(quad[2], quad[0]).cross(new Vector3().subVectors(quad[3], quad[1])).normalize();
     if (n.dot(new Vector3().subVectors(faceCenter, this.center(seg))) < 0) n.negate();
     return n;
   }

@@ -1,6 +1,6 @@
-import { SIDE_VERTS, OPPOSITE, partnerVertex } from './geometry';
-import { parseLevelIndex, type LevelSummary } from './levelIndex';
-import { ROBOT_TYPES, type LevelData } from './types';
+import { OPPOSITE, partnerVertex, SIDE_VERTS } from './geometry';
+import { type LevelSummary, parseLevelIndex } from './levelIndex';
+import { type LevelData, ROBOT_TYPES } from './types';
 
 /** Fetches a level exported by `npm run levels` and validates it. */
 export async function loadLevel(id: string): Promise<LevelData> {
@@ -32,7 +32,10 @@ export function validateLevel(data: LevelData): string[] {
     }
     seg.children.forEach((c, side) => {
       if (c < 0) return;
-      if (c >= nSeg) { errors.push(`segment ${i} side ${side}: child ${c} out of range`); return; }
+      if (c >= nSeg) {
+        errors.push(`segment ${i} side ${side}: child ${c} out of range`);
+        return;
+      }
       const back = data.segments[c].children[OPPOSITE[side]];
       if (back !== i) errors.push(`segment ${i} side ${side}: child ${c} does not link back`);
       for (const lv of SIDE_VERTS[side]) {

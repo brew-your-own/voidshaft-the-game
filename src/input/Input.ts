@@ -1,4 +1,4 @@
-import { DEFAULT_BINDINGS, type Action, type Bindings } from '../game/Settings';
+import { type Action, type Bindings, DEFAULT_BINDINGS } from '../game/Settings';
 
 export interface FlightControls {
   forward: number; // -1..1
@@ -37,15 +37,22 @@ export class Input {
       if (this.locked && (e.code === 'Tab' || e.code === 'Space')) e.preventDefault();
     });
     window.addEventListener('keyup', (e) => this.keys.delete(e.code));
-    window.addEventListener('blur', () => { this.keys.clear(); this.buttons.clear(); });
+    window.addEventListener('blur', () => {
+      this.keys.clear();
+      this.buttons.clear();
+    });
     document.addEventListener('mousemove', (e) => {
       if (!this.locked) return;
       this.mouseDX += e.movementX;
       this.mouseDY += e.movementY;
     });
-    document.addEventListener('wheel', (e) => {
-      if (this.locked) this.wheel += e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY;
-    }, { passive: true });
+    document.addEventListener(
+      'wheel',
+      (e) => {
+        if (this.locked) this.wheel += e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY;
+      },
+      { passive: true },
+    );
     target.addEventListener('mousedown', (e) => {
       if (this.locked) this.buttons.add(e.button);
     });

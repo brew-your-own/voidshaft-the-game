@@ -1,6 +1,14 @@
 import {
-  type BufferGeometry, Color, Group, IcosahedronGeometry, Mesh, MeshBasicMaterial, OctahedronGeometry,
-  TorusGeometry, Vector3, ConeGeometry,
+  type BufferGeometry,
+  Color,
+  ConeGeometry,
+  Group,
+  IcosahedronGeometry,
+  Mesh,
+  MeshBasicMaterial,
+  OctahedronGeometry,
+  TorusGeometry,
+  Vector3,
 } from 'three';
 import type { KeyColor, PickupKind, Vec3 } from '../level/types';
 import { KEY_PALETTE, PALETTE } from '../render/palette';
@@ -10,9 +18,17 @@ export type PickupType = { kind: 'key'; color: KeyColor } | { kind: PickupKind }
 const PICKUP_RADIUS = 1.0;
 
 const STYLE: Record<PickupKind, { color: number; shell: () => BufferGeometry; core: () => BufferGeometry }> = {
-  shield: { color: PALETTE.blue, shell: () => new TorusGeometry(0.6, 0.12, 6, 12), core: () => new IcosahedronGeometry(0.3) },
+  shield: {
+    color: PALETTE.blue,
+    shell: () => new TorusGeometry(0.6, 0.12, 6, 12),
+    core: () => new IcosahedronGeometry(0.3),
+  },
   energy: { color: PALETTE.amber, shell: () => new IcosahedronGeometry(0.65), core: () => new OctahedronGeometry(0.3) },
-  missiles: { color: PALETTE.magenta, shell: () => new OctahedronGeometry(0.7), core: () => new ConeGeometry(0.2, 0.6, 6) },
+  missiles: {
+    color: PALETTE.magenta,
+    shell: () => new OctahedronGeometry(0.7),
+    core: () => new ConeGeometry(0.2, 0.6, 6),
+  },
 };
 
 /** Spinning neon powerup or key crystal. */
@@ -22,7 +38,11 @@ export class Pickup {
   collected = false;
   private time = Math.random() * 10;
 
-  constructor(readonly type: PickupType, position: Vec3, readonly segment: number) {
+  constructor(
+    readonly type: PickupType,
+    position: Vec3,
+    readonly segment: number,
+  ) {
     this.position = new Vector3(...position);
     const isKey = type.kind === 'key';
     const hex = isKey ? KEY_PALETTE[type.color] : STYLE[type.kind].color;
@@ -30,7 +50,10 @@ export class Pickup {
     const shell = isKey ? new OctahedronGeometry(0.75) : STYLE[type.kind].shell();
     const core = isKey ? new OctahedronGeometry(0.35) : STYLE[type.kind].core();
     this.object.add(
-      new Mesh(shell, new MeshBasicMaterial({ color: c.clone().multiplyScalar(2.5), wireframe: true, toneMapped: false })),
+      new Mesh(
+        shell,
+        new MeshBasicMaterial({ color: c.clone().multiplyScalar(2.5), wireframe: true, toneMapped: false }),
+      ),
       new Mesh(core, new MeshBasicMaterial({ color: c.clone().multiplyScalar(4), toneMapped: false })),
     );
     this.object.position.copy(this.position);

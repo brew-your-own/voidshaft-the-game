@@ -1,17 +1,23 @@
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_BINDINGS, DEFAULT_SETTINGS, Settings, keyName, type KeyValueStore } from '../src/game/Settings';
+import { DEFAULT_BINDINGS, DEFAULT_SETTINGS, type KeyValueStore, keyName, Settings } from '../src/game/Settings';
 
 class MemoryStore implements KeyValueStore {
   readonly data = new Map<string, string>();
-  getItem(k: string) { return this.data.get(k) ?? null; }
-  setItem(k: string, v: string) { this.data.set(k, v); }
+  getItem(k: string) {
+    return this.data.get(k) ?? null;
+  }
+  setItem(k: string, v: string) {
+    this.data.set(k, v);
+  }
 }
 
 describe('Settings', () => {
   it('falls back to defaults for missing or malformed data', () => {
     expect(Settings.parse(null)).toEqual(DEFAULT_SETTINGS);
     expect(Settings.parse('not json')).toEqual(DEFAULT_SETTINGS);
-    const s = Settings.parse(JSON.stringify({ mouseSensitivity: 99, invertY: 'yes', fov: 90, bindings: { forward: [1] } }));
+    const s = Settings.parse(
+      JSON.stringify({ mouseSensitivity: 99, invertY: 'yes', fov: 90, bindings: { forward: [1] } }),
+    );
     expect(s.mouseSensitivity).toBe(4); // clamped
     expect(s.invertY).toBe(false); // wrong type ignored
     expect(s.fov).toBe(90);

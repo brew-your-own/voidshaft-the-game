@@ -118,14 +118,18 @@ export class StaticLights {
     placed.fill(0);
     for (const s of this.slots) if (s.source >= 0) current[s.source] = 1;
     for (let i = 0; i < this.lights.length; i++) {
-      scores[i] = _v.copy(this.positions[i]).distanceTo(eye) - this.lights[i].distance
-        - (current[i] ? STATIC_LIGHT_TUNING.stickiness : 0);
+      scores[i] =
+        _v.copy(this.positions[i]).distanceTo(eye) -
+        this.lights[i].distance -
+        (current[i] ? STATIC_LIGHT_TUNING.stickiness : 0);
     }
     order.sort(this.byScore);
     for (let k = 0; k < n; k++) wanted[order[k]] = 1;
     for (const s of this.slots) {
-      if (s.source >= 0 && wanted[s.source]) { placed[s.source] = 1; s.next = -1; }
-      else if (s.next >= 0 && wanted[s.next]) placed[s.next] = 1;
+      if (s.source >= 0 && wanted[s.source]) {
+        placed[s.source] = 1;
+        s.next = -1;
+      } else if (s.next >= 0 && wanted[s.next]) placed[s.next] = 1;
       else s.next = -1;
     }
     missing.length = 0;
@@ -140,7 +144,10 @@ export class StaticLights {
     for (const s of this.slots) {
       if (s.next >= 0) {
         s.level -= step;
-        if (s.level <= 0 || s.source < 0) { this.assign(s, s.next, 0); s.next = -1; }
+        if (s.level <= 0 || s.source < 0) {
+          this.assign(s, s.next, 0);
+          s.next = -1;
+        }
       } else if (s.source >= 0 && s.level < 1) {
         s.level = Math.min(1, s.level + step);
       }

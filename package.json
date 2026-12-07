@@ -8,6 +8,8 @@
     "build": "npm run levels && tsc --noEmit && vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
+    "lint": "biome check .",
+    "format": "biome check --write .",
     "test": "vitest run",
     "levels": "tsx tools/buildLevels.ts"
   },
@@ -15,6 +17,7 @@
     "three": "^0.187.0"
   },
   "devDependencies": {
+    "@biomejs/biome": "2.6.10",
     "@types/node": "^26.6.6",
     "@types/three": "^0.187.0",
     "tsx": "^4.23.15",

@@ -1,4 +1,4 @@
-import { BufferGeometry, Color, Float32BufferAttribute, Vector3 } from 'three';
+import { BufferGeometry, type Color, Float32BufferAttribute, Vector3 } from 'three';
 
 /** Accumulates non-indexed, flat-shaded triangles with per-vertex colour. */
 export class GeometrySink {
@@ -55,4 +55,3 @@ export function mulberry32(seed: number): () => number {
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
 }
-

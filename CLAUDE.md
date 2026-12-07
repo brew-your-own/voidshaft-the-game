@@ -12,6 +12,8 @@ Milestones 1–13 are done: six levels, `level01` plus five bigger grid-built on
 npm run dev        # Vite dev server
 npm test           # Vitest (headless, no WebGL needed)
 npm run typecheck
+npm run lint       # Biome: lint + format check (CI runs it)
+npm run format     # Biome: apply formatting and safe fixes
 npm run levels     # export src/level/levels/*.ts → public/levels/*.json
 npm run build      # levels + typecheck + vite build
 ```
@@ -48,6 +50,7 @@ Levels 02–06 are `GridLayout` maps: one string array per floor, one character 
   - Commit directly to `main` (renamed from `master`; it tracks `origin/main`); do not create branches in this project.
   - Commits are signed (personal identity); check that `git log -1 --show-signature` shows "Good signature".
   - Commit only when asked.
+- **Lint and format:** Biome (`biome.json`); ESLint's TypeScript plugin doesn't support TypeScript 7. Level sources in `src/level/levels/` are excluded from formatting so the ASCII maps and placement tables keep their layout. Run `npm run format` before committing.
 - **Headless logic:** game logic takes `Effects` / `SoundSink` interfaces so tests can pass `NO_EFFECTS` / `NO_SOUND`. Keep new gameplay code testable in the same way: no DOM or WebGL in logic classes.
 - **Level geometry:**
   - Sides are numbered LEFT 0, RIGHT 1, BOTTOM 2, TOP 3, BACK 4, FRONT 5; `children[side] = -1` means a wall.

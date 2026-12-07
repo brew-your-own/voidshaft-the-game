@@ -1,10 +1,10 @@
 import { Color } from 'three';
 import { describe, expect, it } from 'vitest';
-import { MapMemory, buildDoorLines, buildWallLines, seenBounds } from '../src/level/automap';
+import { buildDoorLines, buildWallLines, MapMemory, seenBounds } from '../src/level/automap';
 import { SIDE } from '../src/level/geometry';
 import { Level } from '../src/level/Level';
 import { LevelBuilder } from '../src/level/LevelBuilder';
-import { ResolutionGovernor, RESOLUTION_TUNING } from '../src/render/Resolution';
+import { RESOLUTION_TUNING, ResolutionGovernor } from '../src/render/Resolution';
 
 /** Two 4 m boxes joined front to back, with a gold door between them. */
 function twoBoxes() {

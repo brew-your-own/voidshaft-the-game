@@ -1,7 +1,7 @@
 import './style.css';
 import { Game } from './game/Game';
-import { LAUNCH_PARAM, LEVEL_STORAGE_KEY, chooseLevel } from './level/levelIndex';
 import { loadLevel, loadLevelIndex } from './level/LevelLoader';
+import { chooseLevel, LAUNCH_PARAM, LEVEL_STORAGE_KEY } from './level/levelIndex';
 
 const canvas = document.querySelector<HTMLCanvasElement>('#game')!;
 const hud = document.querySelector<HTMLElement>('#hud')!;

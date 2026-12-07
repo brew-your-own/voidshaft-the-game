@@ -1,9 +1,9 @@
 import { Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
 import { ProjectileSystem } from '../src/combat/Projectiles';
-import { NO_EFFECTS, type Damageable } from '../src/combat/types';
+import { type Damageable, NO_EFFECTS } from '../src/combat/types';
 import { Door } from '../src/entities/Door';
-import { Reactor, REACTOR_TUNING } from '../src/entities/Reactor';
+import { REACTOR_TUNING, Reactor } from '../src/entities/Reactor';
 import { MISSION_TUNING, Objective } from '../src/game/Objective';
 import { SIDE } from '../src/level/geometry';
 import { Level } from '../src/level/Level';
@@ -53,7 +53,15 @@ function reactorLevel() {
   const hall = b.extrude(room, SIDE.FRONT, { length: 20 });
   const out = b.extrude(room, SIDE.BACK, { length: 6 });
   b.exit(room, SIDE.BACK);
-  b.reactor(room, [0, 0, 0], [[5, 0, 0], [-5, 0, 0]], 20);
+  b.reactor(
+    room,
+    [0, 0, 0],
+    [
+      [5, 0, 0],
+      [-5, 0, 0],
+    ],
+    20,
+  );
   return { data: b.build('r', hall, [0, 0, -1]), room, hall, out };
 }
 
@@ -63,7 +71,10 @@ class Quarry implements Damageable {
   readonly velocity = new Vector3();
   alive = true;
   shield = 100;
-  constructor(readonly position: Vector3, public segment: number) {}
+  constructor(
+    readonly position: Vector3,
+    public segment: number,
+  ) {}
   damage(amount: number): void {
     this.shield -= amount;
   }
@@ -78,7 +89,10 @@ function setup() {
   const reactor = new Reactor(data.reactor!, level, projectiles, NO_EFFECTS, player, () => 0.5);
   damageables.push(...reactor.damageables);
   const run = (s: number) => {
-    for (let t = 0; t < s; t += 1 / 120) { reactor.update(1 / 120); projectiles.update(1 / 120); }
+    for (let t = 0; t < s; t += 1 / 120) {
+      reactor.update(1 / 120);
+      projectiles.update(1 / 120);
+    }
   };
   return { level, player, reactor, projectiles, run, data };
 }

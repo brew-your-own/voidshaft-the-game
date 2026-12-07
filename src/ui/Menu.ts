@@ -1,5 +1,5 @@
-import { ACTION_LABELS, keyName, type Action, type Settings, type SettingsData } from '../game/Settings';
-import { levelNumber, type LevelSummary } from '../level/levelIndex';
+import { ACTION_LABELS, type Action, keyName, type Settings, type SettingsData } from '../game/Settings';
+import { type LevelSummary, levelNumber } from '../level/levelIndex';
 
 export type MenuScreen = 'main' | 'pause' | 'settings' | 'controls' | 'launch';
 
@@ -32,7 +32,14 @@ interface Slider {
 }
 
 const SLIDERS: Slider[] = [
-  { key: 'mouseSensitivity', label: 'Mouse sensitivity', min: 0.2, max: 4, step: 0.05, format: (v) => `${v.toFixed(2)}×` },
+  {
+    key: 'mouseSensitivity',
+    label: 'Mouse sensitivity',
+    min: 0.2,
+    max: 4,
+    step: 0.05,
+    format: (v) => `${v.toFixed(2)}×`,
+  },
   { key: 'fov', label: 'Field of view', min: 60, max: 110, step: 1, format: (v) => `${v}°` },
   { key: 'renderScale', label: 'Resolution', min: 0.5, max: 1, step: 0.05, format: pct },
   { key: 'wallGlow', label: 'Wall LEDs', min: 0, max: 1, step: 0.05, format: (v) => (v === 0 ? 'Off' : pct(v)) },
@@ -150,15 +157,19 @@ export class Menu {
           <div class="panel wide">
             <h2>SETTINGS</h2>
             <div class="rows">
-              ${SLIDERS.map((sl) => `
+              ${SLIDERS.map(
+                (sl) => `
                 <label class="row"><span>${sl.label}</span>
                   <input type="range" data-key="${sl.key}" min="${sl.min}" max="${sl.max}" step="${sl.step}" value="${s[sl.key] as number}">
                   <output>${sl.format(s[sl.key] as number)}</output>
-                </label>`).join('')}
-              ${TOGGLES.map((t) => `
+                </label>`,
+              ).join('')}
+              ${TOGGLES.map(
+                (t) => `
                 <label class="row toggle"><span>${t.label}</span>
                   <input type="checkbox" data-key="${t.key}" ${s[t.key] ? 'checked' : ''}>
-                </label>`).join('')}
+                </label>`,
+              ).join('')}
             </div>
             <nav class="inline">
               <button data-act="back" class="primary">BACK</button>
@@ -173,12 +184,16 @@ export class Menu {
             <div class="rows binds">
               <div class="row"><span>Steer</span><b class="fixed">Mouse</b></div>
               <div class="row"><span>Fire laser</span><b class="fixed">Left mouse</b></div>
-              ${(Object.keys(ACTION_LABELS) as Action[]).map((a) => `
+              ${(Object.keys(ACTION_LABELS) as Action[])
+                .map(
+                  (a) => `
                 <div class="row"><span>${ACTION_LABELS[a]}${a === 'missile' ? ' <i>(or right mouse)</i>' : ''}</span>
                   <button class="bind ${this.capturing === a ? 'capturing' : ''}" data-bind="${a}">
                     ${this.capturing === a ? 'press a key…' : s.bindings[a].map(keyName).join(' / ') || '—'}
                   </button>
-                </div>`).join('')}
+                </div>`,
+                )
+                .join('')}
               <div class="row"><span>Pause</span><b class="fixed">Esc</b></div>
             </div>
             <p class="hint">Click a binding, then press a key. Esc cancels.</p>
@@ -197,33 +212,58 @@ export class Menu {
     const rows = list.some((l) => l.id === current)
       ? list
       : [{ id: current, name: current, segments: 0, robots: 0, keys: 0, doors: 0 }, ...list];
-    return rows.map((l) => {
-      const here = l.id === current;
-      const stats = l.segments ? `${l.segments} segments · ${l.robots} robots` : '';
-      return `
+    return rows
+      .map((l) => {
+        const here = l.id === current;
+        const stats = l.segments ? `${l.segments} segments · ${l.robots} robots` : '';
+        return `
         <div class="level${here ? ' current' : ''}">
           <span class="name">${escapeHtml(l.name)}<small>${stats}</small></span>
-          ${here
-            ? '<button data-act="play" class="primary">FLY</button>'
-            : `<button data-level="${escapeHtml(l.id)}">LOAD</button>`}
+          ${
+            here
+              ? '<button data-act="play" class="primary">FLY</button>'
+              : `<button data-level="${escapeHtml(l.id)}">LOAD</button>`
+          }
           <button data-map="${escapeHtml(l.id)}">MAP</button>
         </div>`;
-    }).join('');
+      })
+      .join('');
   }
 
   private onClickEvent(e: MouseEvent): void {
     const el = (e.target as HTMLElement).closest<HTMLElement>('button');
     if (!el) return;
     this.cb.onClick();
-    if (el.dataset.go) { this.show(el.dataset.go as MenuScreen); return; }
-    if (el.dataset.bind) { this.capturing = el.dataset.bind as Action; this.render(); return; }
-    if (el.dataset.level) { this.cb.onSelectLevel(el.dataset.level); return; }
-    if (el.dataset.map) { this.cb.onViewMap(el.dataset.map); return; }
+    if (el.dataset.go) {
+      this.show(el.dataset.go as MenuScreen);
+      return;
+    }
+    if (el.dataset.bind) {
+      this.capturing = el.dataset.bind as Action;
+      this.render();
+      return;
+    }
+    if (el.dataset.level) {
+      this.cb.onSelectLevel(el.dataset.level);
+      return;
+    }
+    if (el.dataset.map) {
+      this.cb.onViewMap(el.dataset.map);
+      return;
+    }
     switch (el.dataset.act) {
-      case 'play': this.cb.onPlay(); break;
-      case 'restart': this.cb.onRestart(); break;
-      case 'enemies': this.cb.onViewEnemies(); break;
-      case 'back': this.show(this.parent); break;
+      case 'play':
+        this.cb.onPlay();
+        break;
+      case 'restart':
+        this.cb.onRestart();
+        break;
+      case 'enemies':
+        this.cb.onViewEnemies();
+        break;
+      case 'back':
+        this.show(this.parent);
+        break;
       case 'reset-settings': {
         const bindings = this.settings.data.bindings;
         this.settings.reset();

@@ -1,10 +1,10 @@
 import { Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
-import { PlayerWeapons, GUN_TUNING } from '../src/combat/PlayerWeapons';
+import { GUN_TUNING, PlayerWeapons } from '../src/combat/PlayerWeapons';
 import { ProjectileSystem, WEAPON_TUNING } from '../src/combat/Projectiles';
 import { segmentSphere, segmentTriangle, sweepWalls } from '../src/combat/raycast';
-import { NO_EFFECTS, type Damageable, type Faction } from '../src/combat/types';
-import { Player, PLAYER_LIMITS } from '../src/game/Player';
+import { type Damageable, type Faction, NO_EFFECTS } from '../src/combat/types';
+import { PLAYER_LIMITS, Player } from '../src/game/Player';
 import { SIDE } from '../src/level/geometry';
 import { Level } from '../src/level/Level';
 import { LevelBuilder } from '../src/level/LevelBuilder';
@@ -25,7 +25,11 @@ class Dummy implements Damageable {
   alive = true;
   hp = 100;
   readonly radius = 1;
-  constructor(readonly position: Vector3, public segment: number, readonly faction: Faction = 'enemy') {}
+  constructor(
+    readonly position: Vector3,
+    public segment: number,
+    readonly faction: Faction = 'enemy',
+  ) {}
   damage(amount: number): void {
     this.hp -= amount;
     if (this.hp <= 0) this.alive = false;
@@ -38,7 +42,13 @@ function runFor(system: ProjectileSystem, seconds: number) {
 
 describe('raycast helpers', () => {
   it('segment/triangle and segment/sphere', () => {
-    const tri = { a: new Vector3(-1, -1, 0), b: new Vector3(1, -1, 0), c: new Vector3(0, 1, 0), n: new Vector3(0, 0, 1), d: 0 };
+    const tri = {
+      a: new Vector3(-1, -1, 0),
+      b: new Vector3(1, -1, 0),
+      c: new Vector3(0, 1, 0),
+      n: new Vector3(0, 0, 1),
+      d: 0,
+    };
     expect(segmentTriangle(new Vector3(0, 0, 1), new Vector3(0, 0, -1), tri)).toBeCloseTo(0.5);
     expect(segmentTriangle(new Vector3(5, 0, 1), new Vector3(5, 0, -1), tri)).toBe(-1);
     expect(segmentSphere(new Vector3(0, 0, -5), new Vector3(0, 0, 5), new Vector3(0, 0, 0), 1)).toBeCloseTo(0.4);
@@ -55,7 +65,8 @@ describe('raycast helpers', () => {
 
   it('line of sight is blocked by a closed door only', () => {
     const { level, a } = tunnel();
-    const from = new Vector3(0, 0, 0), to = new Vector3(0, 0, 30);
+    const from = new Vector3(0, 0, 0),
+      to = new Vector3(0, 0, 30);
     expect(level.lineOfSight(from, a, to)).toBe(false);
     level.doors[0].solid = false;
     expect(level.lineOfSight(from, a, to)).toBe(true);

@@ -1,9 +1,28 @@
 import { Quaternion, Vector3 } from 'three';
 
 export type SoundName =
-  | 'laser' | 'enemyLaser' | 'missile' | 'enemyMissile' | 'explosion' | 'impact' | 'hit' | 'hitMarker'
-  | 'scrape' | 'shieldHit' | 'pickup' | 'key' | 'doorOpen' | 'locked' | 'alert' | 'beep' | 'warning'
-  | 'uiClick' | 'win' | 'lose' | 'klaxon' | 'countdown';
+  | 'laser'
+  | 'enemyLaser'
+  | 'missile'
+  | 'enemyMissile'
+  | 'explosion'
+  | 'impact'
+  | 'hit'
+  | 'hitMarker'
+  | 'scrape'
+  | 'shieldHit'
+  | 'pickup'
+  | 'key'
+  | 'doorOpen'
+  | 'locked'
+  | 'alert'
+  | 'beep'
+  | 'warning'
+  | 'uiClick'
+  | 'win'
+  | 'lose'
+  | 'klaxon'
+  | 'countdown';
 
 /** Sound sink used by game logic; NO_SOUND keeps tests silent. */
 export interface SoundSink {
@@ -51,7 +70,15 @@ export interface SirenConfig {
 
 /** The escape siren: a slow, low air-raid wail (a saw at 110 Hz and its octave below). */
 export const SIREN_TUNING: SirenConfig = {
-  type: 'sawtooth', freq: 110, second: 0.5, depth: 30, cutoff: 600, filterDepth: 0, q: 1, level: 2.5, rate: [0.12, 0.5],
+  type: 'sawtooth',
+  freq: 110,
+  second: 0.5,
+  depth: 30,
+  cutoff: 600,
+  filterDepth: 0,
+  q: 1,
+  level: 2.5,
+  rate: [0.12, 0.5],
 };
 
 /** Escape klaxon period in seconds, calm → panic (the escape schedules blasts with it). */
@@ -152,7 +179,7 @@ export class AudioEngine implements SoundSink {
         const p = i / len;
         // One-pole low-pass that closes over the tail: highs die first.
         const k = 0.9 - 0.85 * p;
-        lp += k * ((Math.random() * 2 - 1) - lp);
+        lp += k * (Math.random() * 2 - 1 - lp);
         d[i] = lp * Math.exp(-6.9 * p) * (i < ctx.sampleRate * 0.008 ? 0 : 1);
       }
     }
@@ -210,7 +237,7 @@ export class AudioEngine implements SoundSink {
 
   play(name: SoundName, pos?: Vector3, scale = 1): void {
     const ctx = this.ctx;
-    if (!ctx || ctx.state !== 'running') return;
+    if (ctx?.state !== 'running') return;
     const now = ctx.currentTime;
     if ((this.lastPlayed.get(name) ?? -1) > now - 0.025) return;
     this.lastPlayed.set(name, now);
@@ -239,7 +266,16 @@ export class AudioEngine implements SoundSink {
   // -------------------------------------------------------------- primitives
 
   /** Oscillator with a pitch sweep and an exponential decay. */
-  tone(out: AudioNode, t: number, type: OscillatorType, f0: number, f1: number, dur: number, vol: number, attack = 0.005): void {
+  tone(
+    out: AudioNode,
+    t: number,
+    type: OscillatorType,
+    f0: number,
+    f1: number,
+    dur: number,
+    vol: number,
+    attack = 0.005,
+  ): void {
     const ctx = this.ctx!;
     const o = ctx.createOscillator();
     const g = ctx.createGain();
@@ -255,7 +291,16 @@ export class AudioEngine implements SoundSink {
   }
 
   /** Filtered noise burst with a cutoff sweep. */
-  noiseBurst(out: AudioNode, t: number, type: BiquadFilterType, f0: number, f1: number, dur: number, vol: number, q = 1): void {
+  noiseBurst(
+    out: AudioNode,
+    t: number,
+    type: BiquadFilterType,
+    f0: number,
+    f1: number,
+    dur: number,
+    vol: number,
+    q = 1,
+  ): void {
     const ctx = this.ctx!;
     const src = ctx.createBufferSource();
     src.buffer = this.noise;
@@ -277,8 +322,20 @@ export class AudioEngine implements SoundSink {
    * Sustained voice for chords: a few detuned oscillators through a low-pass
    * that sweeps from `cut0` to `cut1`, with a linear attack and release.
    */
-  pad(out: AudioNode, t: number, type: OscillatorType, f: number, dur: number, vol: number,
-    attack: number, release: number, cut0: number, cut1: number, detune = 8, q = 1): void {
+  pad(
+    out: AudioNode,
+    t: number,
+    type: OscillatorType,
+    f: number,
+    dur: number,
+    vol: number,
+    attack: number,
+    release: number,
+    cut0: number,
+    cut1: number,
+    detune = 8,
+    q = 1,
+  ): void {
     const ctx = this.ctx!;
     const filter = ctx.createBiquadFilter();
     filter.type = 'lowpass';
@@ -306,7 +363,15 @@ export class AudioEngine implements SoundSink {
    * Voice-like tone: a buzzy saw at pitch `f` through two band-pass
    * formants (vowel resonances), gliding from formants `v0` to `v1`.
    */
-  formant(out: AudioNode, t: number, f: number, dur: number, vol: number, v0: [number, number], v1: [number, number]): void {
+  formant(
+    out: AudioNode,
+    t: number,
+    f: number,
+    dur: number,
+    vol: number,
+    v0: [number, number],
+    v1: [number, number],
+  ): void {
     const ctx = this.ctx!;
     const o = ctx.createOscillator();
     o.type = 'sawtooth';
@@ -439,7 +504,13 @@ export class AudioEngine implements SoundSink {
     lfoDepth.gain.value = 350;
     lfo.connect(lfoDepth).connect(this.padFilter.frequency);
     lfo.start();
-    for (const [f, detune] of [[55, -7], [55, 7], [82.4, 0], [130.8, 4], [110, -4]]) {
+    for (const [f, detune] of [
+      [55, -7],
+      [55, 7],
+      [82.4, 0],
+      [130.8, 4],
+      [110, -4],
+    ]) {
       const o = ctx.createOscillator();
       o.type = 'sawtooth';
       o.frequency.value = f;
@@ -455,10 +526,15 @@ export class AudioEngine implements SoundSink {
 export type Recipe = (a: AudioEngine, out: AudioNode, t: number, scale: number) => void;
 
 /** Pitch in Hz, in semitones above A1 (55 Hz). */
-export const note = (semi: number): number => 55 * Math.pow(2, semi / 12);
+export const note = (semi: number): number => 55 * 2 ** (semi / 12);
 
 /** The escape choir's progression, Am → Dm → E → Am, in semitones above A1; one chord per klaxon. */
-const CHOIR_CHORDS = [[0, 3, 7], [5, 8, 12], [7, 11, 14], [0, 3, 7]];
+const CHOIR_CHORDS = [
+  [0, 3, 7],
+  [5, 8, 12],
+  [7, 11, 14],
+  [0, 3, 7],
+];
 let choirStep = 0;
 
 /** Dark "ahh" voices on the next chord of the escape progression, over a sub. */
@@ -479,8 +555,15 @@ export function klaxonBlast(a: AudioEngine, o: AudioNode, t: number, u: number, 
   a.tone(o, t, 'sawtooth', lo * 0.5, lo * 0.74, dur, (0.05 + 0.04 * u) * gain, 0.02);
 }
 
-const arpeggio = (a: AudioEngine, out: AudioNode, t: number, notes: number[], step: number, vol: number, type: OscillatorType = 'triangle') =>
-  notes.forEach((f, i) => a.tone(out, t + i * step, type, f, f, step * 2.2, vol));
+const arpeggio = (
+  a: AudioEngine,
+  out: AudioNode,
+  t: number,
+  notes: number[],
+  step: number,
+  vol: number,
+  type: OscillatorType = 'triangle',
+) => notes.forEach((f, i) => a.tone(out, t + i * step, type, f, f, step * 2.2, vol));
 
 export const RECIPES: Record<SoundName, Recipe> = {
   // Pulse blaster: two quick hammer pulses per shot over a punchy sub.
@@ -522,7 +605,13 @@ export const RECIPES: Record<SoundName, Recipe> = {
     const k = 0.6 + 0.4 * Math.min(1, s);
     const dur = 0.6 + 0.5 * s;
     const d = a.drive(o, 4, t, dur);
-    for (const [f, v] of [[312, 0.14], [471, 0.1], [729, 0.08], [1063, 0.06], [1540, 0.04]]) {
+    for (const [f, v] of [
+      [312, 0.14],
+      [471, 0.1],
+      [729, 0.08],
+      [1063, 0.06],
+      [1540, 0.04],
+    ]) {
       a.tone(o, t, 'sine', f, f * 0.97, dur, v * k, 0.001);
     }
     a.tone(o, t, 'sine', 95, 26, dur, 0.9 * k, 0.003);

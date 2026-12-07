@@ -5,7 +5,7 @@ import type { Level } from '../../level/Level';
 import type { RobotData, RobotType } from '../../level/types';
 import { collideSphere } from '../../physics/Collision';
 import { buildRobotMesh, type RobotMesh } from './RobotMeshes';
-import { ROBOT_TUNING, type GunTuning, type RobotTuning } from './tuning';
+import { type GunTuning, ROBOT_TUNING, type RobotTuning } from './tuning';
 
 export type RobotState = 'patrol' | 'attack' | 'chase' | 'flee';
 
@@ -107,7 +107,11 @@ export class Robot implements Damageable {
   private readonly dv = new Vector3();
   private readonly hitNormal = new Vector3();
 
-  constructor(readonly type: RobotType, data: RobotData, private readonly world: RobotWorld) {
+  constructor(
+    readonly type: RobotType,
+    data: RobotData,
+    private readonly world: RobotWorld,
+  ) {
     this.tuning = ROBOT_TUNING[type];
     this.radius = this.tuning.radius;
     this.hp = this.tuning.hp;
@@ -232,11 +236,19 @@ export class Robot implements Damageable {
         this.patrol(dt);
         break;
       case 'attack':
-        if (!this.canSee) { this.state = 'chase'; this.chase(); break; }
+        if (!this.canSee) {
+          this.state = 'chase';
+          this.chase();
+          break;
+        }
         this.attack(dt);
         break;
       case 'chase':
-        if (this.canSee) { this.state = 'attack'; this.attack(dt); break; }
+        if (this.canSee) {
+          this.state = 'attack';
+          this.attack(dt);
+          break;
+        }
         if (this.lostTime > AI_TUNING.forgetAfter) {
           this.state = 'patrol';
           this.waypointSegment = -1;
@@ -247,7 +259,11 @@ export class Robot implements Damageable {
         break;
       case 'flee':
         this.fleeTimer -= dt;
-        if (this.fleeTimer <= 0) { this.state = 'chase'; this.waypointSegment = -1; break; }
+        if (this.fleeTimer <= 0) {
+          this.state = 'chase';
+          this.waypointSegment = -1;
+          break;
+        }
         this.flee();
         break;
     }
@@ -259,7 +275,8 @@ export class Robot implements Damageable {
     const level = this.world.level;
     if (this.waypointSegment < 0) {
       // Pick a random point in a segment within reach of home.
-      const options = level.neighbourhood(this.home, this.tuning.patrolHops)
+      const options = level
+        .neighbourhood(this.home, this.tuning.patrolHops)
         .filter((s) => level.findPath(this.segment, s, this.passable) !== null);
       const seg = options[Math.floor(this.world.rng() * options.length)] ?? this.segment;
       this.randomPointIn(seg, this.waypoint);
@@ -293,8 +310,11 @@ export class Robot implements Damageable {
 
     if (t.ram) {
       // Kamikaze: straight at the predicted position.
-      this.desired.copy(p.position).addScaledVector(p.velocity, (dist / t.speed) * t.lead)
-        .sub(this.position).setLength(t.speed);
+      this.desired
+        .copy(p.position)
+        .addScaledVector(p.velocity, (dist / t.speed) * t.lead)
+        .sub(this.position)
+        .setLength(t.speed);
       return;
     }
 
@@ -320,7 +340,10 @@ export class Robot implements Damageable {
         if (!level.findPath(this.segment, s, this.passable)) continue;
         const hops = level.findPath(this.world.player.segment, s)?.length ?? 99;
         const score = hops * 10 + level.segments[s].center.distanceTo(this.world.player.position) * 0.1;
-        if (score > bestScore) { bestScore = score; best = s; }
+        if (score > bestScore) {
+          bestScore = score;
+          best = s;
+        }
       }
       this.waypointSegment = best;
       this.waypoint.copy(level.segments[best].center);
@@ -362,8 +385,7 @@ export class Robot implements Damageable {
     return false;
   }
 
-  private readonly passable = (seg: number, side: number): boolean =>
-    !this.world.level.doorAt(seg, side)?.solid;
+  private readonly passable = (seg: number, side: number): boolean => !this.world.level.doorAt(seg, side)?.solid;
 
   private randomPointIn(seg: number, out: Vector3): Vector3 {
     const level = this.world.level;
@@ -415,7 +437,10 @@ export class Robot implements Damageable {
       dir.z += (this.world.rng() - 0.5) * 2 * gun.spread;
       dir.normalize();
     }
-    this.world.projectiles.spawn(gun.kind, 'enemy', muzzle, dir, seg, { speed: gun.speed, damageScale: gun.damageScale });
+    this.world.projectiles.spawn(gun.kind, 'enemy', muzzle, dir, seg, {
+      speed: gun.speed,
+      damageScale: gun.damageScale,
+    });
     this.world.effects.muzzleFlash(muzzle, this.tuning.color);
     this.world.effects.sound(gun.kind === 'laser' ? 'enemyLaser' : 'enemyMissile', muzzle);
   }
@@ -434,7 +459,14 @@ export class Robot implements Damageable {
       // Mines blow up either way; a shot-down one is weaker.
       const scale = rammed ? 1 : 0.6;
       this.world.projectiles.explode(
-        this.position, 'enemy', t.ram.damage * scale, t.ram.radius, t.deathSize, t.color, this.segment, true,
+        this.position,
+        'enemy',
+        t.ram.damage * scale,
+        t.ram.radius,
+        t.deathSize,
+        t.color,
+        this.segment,
+        true,
       );
     } else {
       this.world.effects.explosion(this.position, t.deathSize, t.color, true);

@@ -51,8 +51,14 @@ export function levelNumber(index: readonly LevelSummary[], current: string): nu
 /** Parses index.json, dropping malformed rows. */
 export function parseLevelIndex(raw: unknown): LevelSummary[] {
   if (!Array.isArray(raw)) return [];
-  return raw.filter((r): r is LevelSummary =>
-    !!r && typeof r === 'object'
-    && typeof (r as LevelSummary).id === 'string' && typeof (r as LevelSummary).name === 'string'
-    && ['segments', 'robots', 'keys', 'doors'].every((k) => typeof (r as unknown as Record<string, unknown>)[k] === 'number'));
+  return raw.filter(
+    (r): r is LevelSummary =>
+      !!r &&
+      typeof r === 'object' &&
+      typeof (r as LevelSummary).id === 'string' &&
+      typeof (r as LevelSummary).name === 'string' &&
+      ['segments', 'robots', 'keys', 'doors'].every(
+        (k) => typeof (r as unknown as Record<string, unknown>)[k] === 'number',
+      ),
+  );
 }

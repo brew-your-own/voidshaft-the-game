@@ -1,4 +1,16 @@
-import { Color, FogExp2, Group, HemisphereLight, type MeshBasicMaterial, PerspectiveCamera, PointLight, Quaternion, Scene, SpotLight, Vector3 } from 'three';
+import {
+  Color,
+  FogExp2,
+  type Group,
+  HemisphereLight,
+  type MeshBasicMaterial,
+  PerspectiveCamera,
+  PointLight,
+  Quaternion,
+  Scene,
+  SpotLight,
+  Vector3,
+} from 'three';
 import { AudioEngine } from '../audio/Audio';
 import { PlayerWeapons } from '../combat/PlayerWeapons';
 import { ProjectileRenderer } from '../combat/ProjectileRenderer';
@@ -6,33 +18,33 @@ import { ProjectileSystem } from '../combat/Projectiles';
 import type { Damageable } from '../combat/types';
 import { Door } from '../entities/Door';
 import { Pickup } from '../entities/Pickup';
-import { Reactor, REACTOR_TUNING, type ReactorEvent } from '../entities/Reactor';
+import { REACTOR_TUNING, Reactor, type ReactorEvent } from '../entities/Reactor';
 import { Robot, type RobotWorld } from '../entities/robots/Robot';
 import { setRobotEnvironment } from '../entities/robots/RobotMeshes';
 import { Target } from '../entities/Target';
-import { CameraShake, SHAKE_TUNING, damageTrauma, explosionTrauma } from '../fx/CameraShake';
+import { CameraShake, damageTrauma, explosionTrauma, SHAKE_TUNING } from '../fx/CameraShake';
 import { EscapeSequence, screenGuide } from '../fx/EscapeSequence';
 import { GameEffects } from '../fx/GameEffects';
 import { StaticLights } from '../fx/StaticLights';
-import { hitFlashStrength } from '../render/HitFlashPass';
-import { distanceToTris } from '../physics/Collision';
-import { Input, type FlightControls } from '../input/Input';
+import { type FlightControls, Input } from '../input/Input';
 import { MapMemory } from '../level/automap';
-import { LAUNCH_PARAM, LEVEL_STORAGE_KEY, nextLevel, type LevelSummary } from '../level/levelIndex';
+import { type DoorState, Level } from '../level/Level';
 import { loadLevel } from '../level/LevelLoader';
-import { Level, type DoorState } from '../level/Level';
 import { buildLevelMesh } from '../level/LevelMesh';
+import { LAUNCH_PARAM, LEVEL_STORAGE_KEY, type LevelSummary, nextLevel } from '../level/levelIndex';
 import type { KeyColor, LevelData, PickupKind } from '../level/types';
+import { distanceToTris } from '../physics/Collision';
 import { Ship } from '../physics/Ship';
-import { AUTOMAP_TUNING, AutomapView, type AutomapState } from '../render/AutomapView';
-import { KEY_PALETTE, PALETTE, keyCss } from '../render/palette';
-import { PortalCuller } from '../render/PortalCuller';
+import { AUTOMAP_TUNING, type AutomapState, AutomapView } from '../render/AutomapView';
+import { hitFlashStrength } from '../render/HitFlashPass';
 import { createNeonEnvironment } from '../render/NeonEnvironment';
+import { PortalCuller } from '../render/PortalCuller';
+import { KEY_PALETTE, keyCss, PALETTE } from '../render/palette';
 import { createRenderer, type RenderContext } from '../render/Renderer';
 import { ResolutionGovernor } from '../render/Resolution';
 import { setWallGlow } from '../render/WallDetail';
-import { HUD } from '../ui/HUD';
 import { EnemyViewer } from '../ui/EnemyViewer';
+import { HUD } from '../ui/HUD';
 import { MapViewer } from '../ui/MapViewer';
 import { Menu } from '../ui/Menu';
 import { Objective } from './Objective';
@@ -67,8 +79,15 @@ const _shakeOffset = new Vector3();
 const _shakeTurn = new Quaternion();
 
 const IDLE_CONTROLS: FlightControls = {
-  forward: 0, strafe: 0, lift: 0, roll: 0, pitch: 0, yaw: 0,
-  boost: false, firePrimary: false, fireSecondary: false,
+  forward: 0,
+  strafe: 0,
+  lift: 0,
+  roll: 0,
+  pitch: 0,
+  yaw: 0,
+  boost: false,
+  firePrimary: false,
+  fireSecondary: false,
 };
 
 export class Game {
@@ -127,31 +146,39 @@ export class Game {
     canvas: HTMLCanvasElement,
     hudRoot: HTMLElement,
     levelData: LevelData,
-    private readonly levels: { list: LevelSummary[]; current: string; launch?: boolean } = { list: [], current: 'level01' },
+    private readonly levels: { list: LevelSummary[]; current: string; launch?: boolean } = {
+      list: [],
+      current: 'level01',
+    },
   ) {
     this.ctx = createRenderer(canvas, this.scene, this.camera);
     // Robot hulls reflect a neon room; level walls are unaffected.
     setRobotEnvironment(createNeonEnvironment(this.ctx.renderer));
     this.input = new Input(canvas, () => this.settings.data.bindings);
     this.hud = new HUD(hudRoot);
-    this.menu = new Menu(hudRoot, this.settings, {
-      onPlay: () => {
-        this.audio.unlock();
-        this.input.requestLock();
+    this.menu = new Menu(
+      hudRoot,
+      this.settings,
+      {
+        onPlay: () => {
+          this.audio.unlock();
+          this.input.requestLock();
+        },
+        onRestart: () => window.location.reload(),
+        onClick: () => {
+          this.audio.unlock();
+          this.audio.play('uiClick');
+        },
+        onSelectLevel: (id) => this.goToLevel(id, false),
+        onViewMap: (id) => this.openViewer(id, levels.current === id ? levelData : null),
+        onViewEnemies: () => {
+          this.menu.hide();
+          this.hud.root.classList.add('viewer');
+          this.enemies.open();
+        },
       },
-      onRestart: () => window.location.reload(),
-      onClick: () => {
-        this.audio.unlock();
-        this.audio.play('uiClick');
-      },
-      onSelectLevel: (id) => this.goToLevel(id, false),
-      onViewMap: (id) => this.openViewer(id, levels.current === id ? levelData : null),
-      onViewEnemies: () => {
-        this.menu.hide();
-        this.hud.root.classList.add('viewer');
-        this.enemies.open();
-      },
-    }, levels);
+      levels,
+    );
     // Arrived by going on from the previous level: skip the title screen.
     if (levels.launch) this.menu.show('launch');
     this.viewer = new MapViewer(hudRoot, canvas, () => {
@@ -219,7 +246,8 @@ export class Game {
     this.scene.add(this.effects.object, this.projectileRenderer.object);
     this.effects.setLevel(this.level);
     this.effects.shockwaves.viewer = this.camera.position;
-    this.effects.onExplosion = (p, size) => this.cameraShake.add(explosionTrauma(size, p.distanceTo(this.ship.position)));
+    this.effects.onExplosion = (p, size) =>
+      this.cameraShake.add(explosionTrauma(size, p.distanceTo(this.ship.position)));
 
     // Ship lights ride with the camera: a spot cone forward (the camera
     // looks down −Z, so the target sits ahead on that axis) plus a dim fill.
@@ -250,8 +278,13 @@ export class Game {
       this.hud.root.classList.add('viewer');
       this.viewer.open(d);
     };
-    if (data) { show(data); return; }
-    loadLevel(id).then(show).catch((err: unknown) => this.hud.message(`CANNOT LOAD ${id}: ${String(err)}`, '#ff2a4d'));
+    if (data) {
+      show(data);
+      return;
+    }
+    loadLevel(id)
+      .then(show)
+      .catch((err: unknown) => this.hud.message(`CANNOT LOAD ${id}: ${String(err)}`, '#ff2a4d'));
   }
 
   /** Dev/test hook: advance the simulation with fixed controls. */
@@ -299,7 +332,10 @@ export class Game {
    */
   debugEscape(): void {
     const r = this.reactor;
-    if (!r) { this.objective.reactorDestroyed(); return; }
+    if (!r) {
+      this.objective.reactorDestroyed();
+      return;
+    }
     for (const p of r.pylons) p.damage(1e6, p.position);
     r.damage(1e6, r.position);
     this.debugFly(REACTOR_TUNING.deathTime + 0.1, {});
@@ -356,7 +392,11 @@ export class Game {
    * for next time. `launch` opens it on the launch screen instead of the title.
    */
   private goToLevel(id: string, launch: boolean): void {
-    try { localStorage.setItem(LEVEL_STORAGE_KEY, id); } catch { /* storage blocked */ }
+    try {
+      localStorage.setItem(LEVEL_STORAGE_KEY, id);
+    } catch {
+      /* storage blocked */
+    }
     const url = new URL(window.location.href);
     url.searchParams.set('level', id);
     if (launch) url.searchParams.set(LAUNCH_PARAM, '1');
@@ -450,12 +490,14 @@ export class Game {
       hostiles: this.robots.reduce((n, r) => n + (r.alive ? 1 : 0), 0),
       ships: this.objective.ships,
       countdown: this.objective.state === 'escape' ? this.objective.timeLeft : null,
-      escape: this.escape.active ? {
-        urgency: this.escape.urgency,
-        alarm: this.escape.pulse,
-        guide: this.escape.guideTarget ? screenGuide(this.escape.guideTarget, this.camera) : null,
-        hops: this.escape.guideHops,
-      } : null,
+      escape: this.escape.active
+        ? {
+            urgency: this.escape.urgency,
+            alarm: this.escape.pulse,
+            guide: this.escape.guideTarget ? screenGuide(this.escape.guideTarget, this.camera) : null,
+            hops: this.escape.guideHops,
+          }
+        : null,
     });
     this.cpuMs += (performance.now() - cpuStart - this.cpuMs) * 0.05;
     requestAnimationFrame(this.frame);
@@ -489,9 +531,11 @@ export class Game {
       shipPosition: this.ship.position,
       shipQuaternion: this.ship.quaternion,
       reactor: r ? { position: r.position, segment: r.segment, alive: !r.destroyed } : null,
-      keys: this.pickups.flatMap((p) => (p.type.kind === 'key'
-        ? [{ color: p.type.color, position: p.position, segment: p.segment, collected: p.collected }]
-        : [])),
+      keys: this.pickups.flatMap((p) =>
+        p.type.kind === 'key'
+          ? [{ color: p.type.color, position: p.position, segment: p.segment, collected: p.collected }]
+          : [],
+      ),
     };
   }
 
@@ -557,9 +601,7 @@ export class Game {
     for (const door of this.doors) {
       const key = door.key;
       const blocked = this.robots.some((b) => b.alive && distanceToTris(b.position, door.state.tris) < b.radius + 0.35);
-      const unlocked = door.state.exit
-        ? this.objective.state === 'escape'
-        : key === null || this.player.keys.has(key);
+      const unlocked = door.state.exit ? this.objective.state === 'escape' : key === null || this.player.keys.has(key);
       const event = door.update(dt, pos, r, unlocked, blocked);
       if (event === 'locked') this.audio.play('locked', door.state.center);
       if (event === 'opened') this.audio.play('doorOpen', door.state.center);
@@ -593,14 +635,21 @@ export class Game {
 
   private onReactorEvent(e: ReactorEvent): void {
     switch (e) {
-      case 'shield-hit': this.notify('REACTOR SHIELDED — DESTROY THE EMITTERS', '#00e5ff'); break;
+      case 'shield-hit':
+        this.notify('REACTOR SHIELDED — DESTROY THE EMITTERS', '#00e5ff');
+        break;
       case 'pylon-destroyed': {
         const left = this.reactor!.pylons.filter((p) => p.alive).length;
         if (left > 0) this.hud.message(`EMITTER DOWN — ${left} LEFT`, '#00e5ff');
         break;
       }
-      case 'shield-down': this.hud.message('REACTOR SHIELD DOWN', '#ffa31a'); break;
-      case 'core-critical': this.hud.message('REACTOR CRITICAL', '#ff2a4d'); this.cameraShake.add(0.5); break;
+      case 'shield-down':
+        this.hud.message('REACTOR SHIELD DOWN', '#ffa31a');
+        break;
+      case 'core-critical':
+        this.hud.message('REACTOR CRITICAL', '#ff2a4d');
+        this.cameraShake.add(0.5);
+        break;
       case 'destroyed':
         this.objective.reactorDestroyed();
         this.objective.kills++;
@@ -652,25 +701,30 @@ export class Game {
     const last = won && !next;
     const first = this.levels.list[0]?.id;
     const replay = () => this.goToLevel(this.levels.current, true);
-    this.hud.showEnd({
-      won,
-      title: last ? 'ALL MINES CLEARED' : won ? 'MINE CLEARED' : 'MISSION FAILED',
-      subtitle: won
-        ? `Escaped with ${o.timeLeft.toFixed(1)} s to spare.${last ? ' That was the last mine.' : ''}`
-        : subtitles[o.lossReason ?? 'out-of-ships'],
-      stats: [
-        ['TIME', time],
-        ['KILLS', String(o.kills)],
-        ['SHIPS LOST', String(o.deaths)],
-      ],
-      prompt: next
-        ? `Click or press Enter for the next mine: ${next.name.replace(/^Level \d+ — /, '')}`
-        : last ? 'Click or press Enter to return to the title screen' : 'Click or press Enter to try again',
-    }, next
-      ? { primary: () => this.goToLevel(next.id, true), replay }
-      : last
-        ? { primary: () => (first ? this.goToLevel(first, false) : window.location.reload()), replay }
-        : { primary: replay });
+    this.hud.showEnd(
+      {
+        won,
+        title: last ? 'ALL MINES CLEARED' : won ? 'MINE CLEARED' : 'MISSION FAILED',
+        subtitle: won
+          ? `Escaped with ${o.timeLeft.toFixed(1)} s to spare.${last ? ' That was the last mine.' : ''}`
+          : subtitles[o.lossReason ?? 'out-of-ships'],
+        stats: [
+          ['TIME', time],
+          ['KILLS', String(o.kills)],
+          ['SHIPS LOST', String(o.deaths)],
+        ],
+        prompt: next
+          ? `Click or press Enter for the next mine: ${next.name.replace(/^Level \d+ — /, '')}`
+          : last
+            ? 'Click or press Enter to return to the title screen'
+            : 'Click or press Enter to try again',
+      },
+      next
+        ? { primary: () => this.goToLevel(next.id, true), replay }
+        : last
+          ? { primary: () => (first ? this.goToLevel(first, false) : window.location.reload()), replay }
+          : { primary: replay },
+    );
     this.menu.hide();
     if (document.pointerLockElement) document.exitPointerLock();
   }
@@ -736,7 +790,9 @@ export class Game {
       const door = this.level.doorAt(seg, side);
       return !door || door.openAmount > 0.01;
     });
-    this.segmentMeshes.forEach((g, i) => { g.visible = visible[i]; });
+    this.segmentMeshes.forEach((g, i) => {
+      g.visible = visible[i];
+    });
     if (this.mapMemory.markVisible(visible)) this.automap.invalidate();
     for (const r of this.robots) r.object.visible = r.alive && visible[r.segment];
     for (const d of this.doors) {

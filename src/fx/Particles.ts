@@ -1,5 +1,12 @@
 import {
-  AdditiveBlending, BufferAttribute, BufferGeometry, CanvasTexture, Color, Points, PointsMaterial, Vector3,
+  AdditiveBlending,
+  BufferAttribute,
+  BufferGeometry,
+  CanvasTexture,
+  type Color,
+  Points,
+  PointsMaterial,
+  type Vector3,
 } from 'three';
 
 export interface ParticleSpec {
@@ -54,9 +61,15 @@ export class Particles {
     const i = this.next;
     this.next = (this.next + 1) % this.capacity;
     const o = i * 3;
-    this.pos[o] = s.position.x; this.pos[o + 1] = s.position.y; this.pos[o + 2] = s.position.z;
-    this.vel[o] = s.velocity.x; this.vel[o + 1] = s.velocity.y; this.vel[o + 2] = s.velocity.z;
-    this.base[o] = s.color.r; this.base[o + 1] = s.color.g; this.base[o + 2] = s.color.b;
+    this.pos[o] = s.position.x;
+    this.pos[o + 1] = s.position.y;
+    this.pos[o + 2] = s.position.z;
+    this.vel[o] = s.velocity.x;
+    this.vel[o + 1] = s.velocity.y;
+    this.vel[o + 2] = s.velocity.z;
+    this.base[o] = s.color.r;
+    this.base[o + 1] = s.color.g;
+    this.base[o + 2] = s.color.b;
     this.life[i] = s.life;
     this.maxLife[i] = s.life;
     this.drag[i] = s.drag ?? 1;
@@ -72,8 +85,10 @@ export class Particles {
         this.col[o] = this.col[o + 1] = this.col[o + 2] = 0;
         continue;
       }
-      const k = Math.pow(this.drag[i], dt);
-      this.vel[o] *= k; this.vel[o + 1] *= k; this.vel[o + 2] *= k;
+      const k = this.drag[i] ** dt;
+      this.vel[o] *= k;
+      this.vel[o + 1] *= k;
+      this.vel[o + 2] *= k;
       this.pos[o] += this.vel[o] * dt;
       this.pos[o + 1] += this.vel[o + 1] * dt;
       this.pos[o + 2] += this.vel[o + 2] * dt;

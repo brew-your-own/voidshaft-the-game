@@ -83,7 +83,11 @@ export class HitFlashPass extends ShaderPass {
   }
 
   override render(
-    renderer: WebGLRenderer, writeBuffer: WebGLRenderTarget, readBuffer: WebGLRenderTarget, deltaTime: number, maskActive: boolean,
+    renderer: WebGLRenderer,
+    writeBuffer: WebGLRenderTarget,
+    readBuffer: WebGLRenderTarget,
+    deltaTime: number,
+    maskActive: boolean,
   ): void {
     const s = this.level;
     this.uniforms.strength.value = s * s;

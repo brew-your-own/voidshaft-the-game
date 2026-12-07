@@ -148,7 +148,12 @@ export class HUD {
     el.querySelector('.alt')!.textContent = actions.replay ? 'R to replay this mine' : '';
     el.classList.add('visible');
     let done = false;
-    const run = (action: () => void) => { if (!done) { done = true; action(); } };
+    const run = (action: () => void) => {
+      if (!done) {
+        done = true;
+        action();
+      }
+    };
     const restart = () => run(actions.primary);
     const onKey = (e: KeyboardEvent) => {
       if (e.code === 'Enter' || e.code === 'Space') restart();
@@ -166,7 +171,9 @@ export class HUD {
     this.messageEl.style.color = color;
     this.messageEl.style.opacity = '1';
     window.clearTimeout(this.messageTimer);
-    this.messageTimer = window.setTimeout(() => { this.messageEl.style.opacity = '0'; }, 2200);
+    this.messageTimer = window.setTimeout(() => {
+      this.messageEl.style.opacity = '0';
+    }, 2200);
   }
 
   update(s: HudState): void {
@@ -182,7 +189,7 @@ export class HUD {
       setText(this.countdownEl, `ESCAPE  ${Math.floor(t / 60)}:${(t % 60).toFixed(1).padStart(4, '0')}`);
       this.countdownEl.classList.toggle('critical', t < 10);
     }
-    this.updateEscape(escaping && !s.automap ? s.escape ?? null : null);
+    this.updateEscape(escaping && !s.automap ? (s.escape ?? null) : null);
     this.shieldBar.style.width = `${s.shield}%`;
     setText(this.shieldValue, String(Math.ceil(s.shield)));
     this.shieldBar.parentElement!.parentElement!.classList.toggle('low', s.shield < 25);
@@ -191,8 +198,10 @@ export class HUD {
     this.energyBar.parentElement!.parentElement!.classList.toggle('low', s.energy < 15);
     setText(this.missileValue, String(s.missiles).padStart(2, '0'));
     KEY_SLOTS.forEach((k, i) => this.keySlots[i].classList.toggle('owned', s.keys.includes(k.color)));
-    setText(this.telemetry, this.showTelemetry
-      ? `${s.levelName}
+    setText(
+      this.telemetry,
+      this.showTelemetry
+        ? `${s.levelName}
 SPD ${s.speed.toFixed(1).padStart(5)}
 SEG ${String(s.segment).padStart(5)}
 VIS ${String(s.visibleSegments).padStart(5)}
@@ -202,8 +211,9 @@ CPU ${s.cpuMs.toFixed(1).padStart(5)}ms
 DRW ${String(s.drawCalls).padStart(5)}
 TRI ${(s.triangles / 1000).toFixed(1).padStart(5)}k
 RES ${String(Math.round(s.resolution * 100)).padStart(5)}%`
-      : `${s.levelName}
-HOSTILES ${s.hostiles}`);
+        : `${s.levelName}
+HOSTILES ${s.hostiles}`,
+    );
   }
 
   /** Pulsing countdown, alarm vignette in time with the strobe, exit marker. */

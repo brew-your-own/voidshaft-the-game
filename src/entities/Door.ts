@@ -55,7 +55,13 @@ function hash3(a: number, b: number, c: number): number {
 }
 
 /** Piecewise-linear profile of the meeting edge: [y, z] breakpoints, z = tooth offset (m). */
-function toothProfile(height: number, depth: number, pitch: number, flatLo: number, flatHi: number): [number, number][] {
+function toothProfile(
+  height: number,
+  depth: number,
+  pitch: number,
+  flatLo: number,
+  flatHi: number,
+): [number, number][] {
   const pts: [number, number][] = [[0, 0]];
   const teeth = (y0: number, y1: number, sign: number) => {
     const n = Math.max(1, Math.round((y1 - y0) / pitch));
@@ -66,9 +72,11 @@ function toothProfile(height: number, depth: number, pitch: number, flatLo: numb
     }
   };
   if (flatHi > flatLo) {
-    if (flatLo > 0.2) teeth(0, flatLo, 1); else pts.push([flatLo, 0]);
+    if (flatLo > 0.2) teeth(0, flatLo, 1);
+    else pts.push([flatLo, 0]);
     pts.push([flatHi, 0]);
-    if (height - flatHi > 0.2) teeth(flatHi, height, -1); else pts.push([height, 0]);
+    if (height - flatHi > 0.2) teeth(flatHi, height, -1);
+    else pts.push([height, 0]);
   } else {
     teeth(0, height, 1);
   }
@@ -99,7 +107,8 @@ export class Door {
     this.accent = new Color(state.key ? KEY_PALETTE[state.key] : PALETTE.cyan);
     const rng = mulberry32(state.index * 7919 + 17);
     this.shades = Array.from({ length: 32 }, () =>
-      new Color(PALETTE.wall).multiplyScalar(1.5 + rng() * 0.6).lerp(this.accent, 0.1));
+      new Color(PALETTE.wall).multiplyScalar(1.5 + rng() * 0.6).lerp(this.accent, 0.1),
+    );
     this.body = new Color(PALETTE.wall).multiplyScalar(0.8).lerp(this.accent, 0.05);
     this.dark = new Color(PALETTE.wall).multiplyScalar(0.35);
     this.wallMesh = new Mesh(undefined, createDoorMaterial());
@@ -132,13 +141,18 @@ export class Door {
     switch (this.phase) {
       case 'closed':
         if (near) {
-          if (allowed) { this.phase = 'opening'; event = 'opened'; }
-          else event = 'locked';
+          if (allowed) {
+            this.phase = 'opening';
+            event = 'opened';
+          } else event = 'locked';
         }
         break;
       case 'opening':
         s.openAmount = Math.min(1, s.openAmount + speed);
-        if (s.openAmount >= 1) { this.phase = 'open'; this.hold = DOOR_TUNING.holdTime; }
+        if (s.openAmount >= 1) {
+          this.phase = 'open';
+          this.hold = DOOR_TUNING.holdTime;
+        }
         break;
       case 'open':
         if (near) this.hold = DOOR_TUNING.holdTime;
@@ -147,7 +161,10 @@ export class Door {
         break;
       case 'closing':
         // Never close on the ship: re-open instead.
-        if (overlapping || blocked || (near && allowed)) { this.phase = 'opening'; break; }
+        if (overlapping || blocked || (near && allowed)) {
+          this.phase = 'opening';
+          break;
+        }
         s.openAmount = Math.max(0, s.openAmount - speed);
         if (s.openAmount <= 0) this.phase = 'closed';
         break;
@@ -185,7 +202,10 @@ export class Door {
     const walls = new GeometrySink();
     const leds = new GeometrySink();
     const glow = this.accent.clone().multiplyScalar(L.glow);
-    const hot = this.accent.clone().lerp(new Color(1, 1, 1), 0.3).multiplyScalar(L.glow * 0.85);
+    const hot = this.accent
+      .clone()
+      .lerp(new Color(1, 1, 1), 0.3)
+      .multiplyScalar(L.glow * 0.85);
     const p = new Vector3();
 
     for (const leaf of [0, 1]) {
@@ -203,22 +223,60 @@ export class Door {
             sink.quad(a, b, c, d, color, inside);
           },
           {
-            mixed: (sink: GeometrySink, a: [number, number], b: [number, number], c: [number, number], d: [number, number], lift: number, color: Color) => {
-              sink.quad(at(a[0], a[1], 0), at(b[0], b[1], 0), at(c[0], c[1], lift), at(d[0], d[1], lift), color, inside);
+            mixed: (
+              sink: GeometrySink,
+              a: [number, number],
+              b: [number, number],
+              c: [number, number],
+              d: [number, number],
+              lift: number,
+              color: Color,
+            ) => {
+              sink.quad(
+                at(a[0], a[1], 0),
+                at(b[0], b[1], 0),
+                at(c[0], c[1], lift),
+                at(d[0], d[1], lift),
+                color,
+                inside,
+              );
             },
           },
         );
 
         // Leaf body: one strip per tooth segment, from the edge to the frame.
         for (let k = 0; k + 1 < profile.length; k++) {
-          const [y0, z0] = profile[k], [y1, z1] = profile[k + 1];
-          const e0 = edgeX(z0), e1 = edgeX(z1);
+          const [y0, z0] = profile[k],
+            [y1, z1] = profile[k + 1];
+          const e0 = edgeX(z0),
+            e1 = edgeX(z1);
           if (Math.min(e0, e1) >= xMax) continue;
-          quad(walls, [[e0, y0], [xMax, y0], [xMax, y1], [e1, y1]], 0, this.body);
+          quad(
+            walls,
+            [
+              [e0, y0],
+              [xMax, y0],
+              [xMax, y1],
+              [e1, y1],
+            ],
+            0,
+            this.body,
+          );
           // Seam LED tracing the teeth (the emblem ring covers the flat middle).
           if (z0 === 0 && z1 === 0) continue;
-          const o = EDGE_LED_OFFSET, w = EDGE_LED_WIDTH;
-          quad(leds, [[e0 + o, y0], [e0 + o + w, y0], [e1 + o + w, y1], [e1 + o, y1]], 0.015, glow);
+          const o = EDGE_LED_OFFSET,
+            w = EDGE_LED_WIDTH;
+          quad(
+            leds,
+            [
+              [e0 + o, y0],
+              [e0 + o + w, y0],
+              [e1 + o + w, y1],
+              [e1 + o, y1],
+            ],
+            0.015,
+            glow,
+          );
         }
 
         // Armour plates and vents on a grid that moves with the leaf.
@@ -226,14 +284,19 @@ export class Door {
         const usable = leafW - 0.1 - x0;
         const cols = Math.max(1, Math.round(usable / L.plateWidth));
         const rows = Math.max(1, Math.round((lenV - 0.2) / L.plateHeight));
-        const cw = usable / cols, rh = (lenV - 0.2) / rows, g = L.plateGap / 2;
+        const cw = usable / cols,
+          rh = (lenV - 0.2) / rows,
+          g = L.plateGap / 2;
         for (let i = 0; i < cols; i++) {
           for (let j = 0; j < rows; j++) {
-            const ax = x0 + i * cw + g, bx = x0 + (i + 1) * cw - g;
-            const ay = 0.1 + j * rh + g, by = 0.1 + (j + 1) * rh - g;
+            const ax = x0 + i * cw + g,
+              bx = x0 + (i + 1) * cw - g;
+            const ay = 0.1 + j * rh + g,
+              by = 0.1 + (j + 1) * rh - g;
             if (ax >= xMax) continue;
             // Keep clear of the emblem.
-            const dx = Math.max(ax, 0), dy = Math.max(ay - yc, 0, yc - by);
+            const dx = Math.max(ax, 0),
+              dy = Math.max(ay - yc, 0, yc - by);
             if (dx * dx + dy * dy < (R + 0.12) ** 2) continue;
             const h = hash3(s.index, leaf * 64 + i, j);
             if (h < L.ventChance) this.vent(walls, quad, ax, ay, bx, by, h);
@@ -244,29 +307,53 @@ export class Door {
         // Lock emblem: a raised half hub with a glowing half ring and a bar.
         if (R > 0.15) {
           const hubLift = 0.08;
-          const ringIn = R * 0.68, ringOut = R * 0.82, ringIn2 = R * 0.4, ringOut2 = R * 0.48;
+          const ringIn = R * 0.68,
+            ringOut = R * 0.82,
+            ringIn2 = R * 0.4,
+            ringOut2 = R * 0.48;
           const ang = (k: number) => -Math.PI / 2 + (Math.PI * k) / RING_SEGMENTS;
           const pt = (r: number, a: number): [number, number] => [r * Math.cos(a), yc + r * Math.sin(a)];
           const centre = at(0, yc, hubLift);
           for (let k = 0; k < RING_SEGMENTS; k++) {
-            const a0 = ang(k), a1 = ang(k + 1);
-            const [ox0, oy0] = pt(R, a0), [ox1, oy1] = pt(R, a1);
+            const a0 = ang(k),
+              a1 = ang(k + 1);
+            const [ox0, oy0] = pt(R, a0),
+              [ox1, oy1] = pt(R, a1);
             walls.tri(centre, at(ox0, oy0, hubLift), at(ox1, oy1, hubLift), this.dark, inside);
             // Rim of the hub, facing outwards from the emblem centre.
             p.copy(at(ox0 + ox1, oy0 + oy1 - yc, 0));
-            walls.quad(at(ox0, oy0, 0), at(ox1, oy1, 0), at(ox1, oy1, hubLift), at(ox0, oy0, hubLift), this.shades[1], p);
+            walls.quad(
+              at(ox0, oy0, 0),
+              at(ox1, oy1, 0),
+              at(ox1, oy1, hubLift),
+              at(ox0, oy0, hubLift),
+              this.shades[1],
+              p,
+            );
             quad(leds, [pt(ringIn, a0), pt(ringOut, a0), pt(ringOut, a1), pt(ringIn, a1)], hubLift + 0.01, glow);
             quad(leds, [pt(ringIn2, a0), pt(ringOut2, a0), pt(ringOut2, a1), pt(ringIn2, a1)], hubLift + 0.01, hot);
           }
           const bw = R * 0.08;
-          quad(leds, [[0, yc - bw], [ringIn2, yc - bw], [ringIn2, yc + bw], [0, yc + bw]], hubLift + 0.012, hot);
+          quad(
+            leds,
+            [
+              [0, yc - bw],
+              [ringIn2, yc - bw],
+              [ringIn2, yc + bw],
+              [0, yc + bw],
+            ],
+            hubLift + 0.012,
+            hot,
+          );
         }
       }
 
       // Toothed edge faces (facing the gap) so leaves have thickness when ajar.
       for (let k = 0; k + 1 < profile.length; k++) {
-        const [y0, z0] = profile[k], [y1, z1] = profile[k + 1];
-        const e0 = Math.min(edgeX(z0), xMax), e1 = Math.min(edgeX(z1), xMax);
+        const [y0, z0] = profile[k],
+          [y1, z1] = profile[k + 1];
+        const e0 = Math.min(edgeX(z0), xMax),
+          e1 = Math.min(edgeX(z1), xMax);
         if (e0 >= xMax && e1 >= xMax) continue;
         const edge = (x: number, y: number, side: number) =>
           bilerp(q, toU(x), y / lenV).addScaledVector(s.normal, side * half);
@@ -285,10 +372,30 @@ export class Door {
   private plate(walls: GeometrySink, quad: QuadFn, ax: number, ay: number, bx: number, by: number, color: Color): void {
     const { plateRaise: r, plateBevel: b } = DOOR_LOOK;
     const top = color.clone().multiplyScalar(1.15);
-    quad(walls, [[ax + b, ay + b], [bx - b, ay + b], [bx - b, by - b], [ax + b, by - b]], r, top);
+    quad(
+      walls,
+      [
+        [ax + b, ay + b],
+        [bx - b, ay + b],
+        [bx - b, by - b],
+        [ax + b, by - b],
+      ],
+      r,
+      top,
+    );
     // Bevels: the lift of each corner differs, so build them from both levels.
-    const o: [number, number][] = [[ax, ay], [bx, ay], [bx, by], [ax, by]];
-    const i: [number, number][] = [[ax + b, ay + b], [bx - b, ay + b], [bx - b, by - b], [ax + b, by - b]];
+    const o: [number, number][] = [
+      [ax, ay],
+      [bx, ay],
+      [bx, by],
+      [ax, by],
+    ];
+    const i: [number, number][] = [
+      [ax + b, ay + b],
+      [bx - b, ay + b],
+      [bx - b, by - b],
+      [ax + b, by - b],
+    ];
     for (let k = 0; k < 4; k++) {
       const n = (k + 1) % 4;
       quad.mixed(walls, o[k], o[n], i[n], i[k], r, k % 2 === 0 ? color : color.clone().multiplyScalar(0.8));
@@ -297,18 +404,46 @@ export class Door {
 
   /** Recessed vent: a dark panel crossed by slats. */
   private vent(walls: GeometrySink, quad: QuadFn, ax: number, ay: number, bx: number, by: number, h: number): void {
-    quad(walls, [[ax, ay], [bx, ay], [bx, by], [ax, by]], 0.004, this.dark);
+    quad(
+      walls,
+      [
+        [ax, ay],
+        [bx, ay],
+        [bx, by],
+        [ax, by],
+      ],
+      0.004,
+      this.dark,
+    );
     const slats = Math.max(3, Math.round((by - ay) / 0.16));
     const step = (by - ay - 0.1) / slats;
     const slat = this.shades[Math.floor(h * 31) % this.shades.length];
     for (let k = 0; k < slats; k++) {
       const y = ay + 0.05 + step * (k + 0.25);
-      quad(walls, [[ax + 0.08, y], [bx - 0.08, y], [bx - 0.08, y + step * 0.45], [ax + 0.08, y + step * 0.45]], 0.02, slat);
+      quad(
+        walls,
+        [
+          [ax + 0.08, y],
+          [bx - 0.08, y],
+          [bx - 0.08, y + step * 0.45],
+          [ax + 0.08, y + step * 0.45],
+        ],
+        0.02,
+        slat,
+      );
     }
   }
 }
 
 type QuadFn = ((sink: GeometrySink, pts: [number, number][], lift: number, color: Color) => void) & {
   /** Quad whose first two corners sit on the leaf and last two at `lift`. */
-  mixed: (sink: GeometrySink, a: [number, number], b: [number, number], c: [number, number], d: [number, number], lift: number, color: Color) => void;
+  mixed: (
+    sink: GeometrySink,
+    a: [number, number],
+    b: [number, number],
+    c: [number, number],
+    d: [number, number],
+    lift: number,
+    color: Color,
+  ) => void;
 };

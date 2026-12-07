@@ -24,12 +24,18 @@ export class EnemyViewer {
   private drag: { x: number } | null = null;
   private manual = 0;
 
-  constructor(host: HTMLElement, canvas: HTMLCanvasElement, private readonly onClose: () => void) {
+  constructor(
+    host: HTMLElement,
+    canvas: HTMLCanvasElement,
+    private readonly onClose: () => void,
+  ) {
     this.scene.background = new Color(0x030308);
     this.scene.add(new HemisphereLight(0x6a78a8, 0x141020, 1.1));
     // Lights ride with the camera so every robot is lit the same way.
     for (const [color, intensity, x, y, z] of [
-      [0xdfe6ff, 60, -4, 5, 2], [0x8a90c0, 22, 5, -2, 1], [0x6a5cff, 25, 0, 3, -14],
+      [0xdfe6ff, 60, -4, 5, 2],
+      [0x8a90c0, 22, 5, -2, 1],
+      [0x6a5cff, 25, 0, 3, -14],
     ] as const) {
       const l = new PointLight(color, intensity, 0, 1);
       l.position.set(x, y, z);
@@ -50,8 +56,12 @@ export class EnemyViewer {
       else if (act === 'prev') this.step(-1);
       else if (act === 'next') this.step(1);
     });
-    canvas.addEventListener('pointerdown', (e) => { if (this.open_) this.drag = { x: e.clientX }; });
-    window.addEventListener('pointerup', () => { this.drag = null; });
+    canvas.addEventListener('pointerdown', (e) => {
+      if (this.open_) this.drag = { x: e.clientX };
+    });
+    window.addEventListener('pointerup', () => {
+      this.drag = null;
+    });
     window.addEventListener('pointermove', (e) => {
       if (!this.drag) return;
       this.turn.rotation.y += (e.clientX - this.drag.x) * 0.01;
@@ -129,12 +139,14 @@ export class EnemyViewer {
     // The panel covers the left (or, on narrow screens, the bottom), so
     // shift the robot into the free part of the view.
     const narrow = aspect < 1;
-    const w = 1000 * aspect, h = 1000;
+    const w = 1000 * aspect,
+      h = 1000;
     this.camera.fov = narrow ? 55 : 35;
     this.camera.aspect = aspect;
     this.camera.setViewOffset(w, h, narrow ? 0 : -w * 0.17, narrow ? h * 0.22 : 0, w, h);
     const pass = ctx.renderPass;
-    const scene = pass.scene, camera = pass.camera;
+    const scene = pass.scene,
+      camera = pass.camera;
     pass.scene = this.scene;
     pass.camera = this.camera;
     ctx.composer.render();

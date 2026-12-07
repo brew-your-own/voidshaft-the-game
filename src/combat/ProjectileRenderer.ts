@@ -1,8 +1,16 @@
 import {
-  BoxGeometry, Color, ConeGeometry, Group, InstancedMesh, Matrix4, MeshBasicMaterial, Quaternion, Vector3,
+  BoxGeometry,
+  Color,
+  ConeGeometry,
+  Group,
+  InstancedMesh,
+  Matrix4,
+  MeshBasicMaterial,
+  Quaternion,
+  Vector3,
 } from 'three';
-import type { Faction } from './types';
 import { PROJECTILE_COLORS, type Projectile } from './Projectiles';
+import type { Faction } from './types';
 
 const MAX_LASERS = 256;
 const MAX_MISSILES = 48;

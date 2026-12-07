@@ -1,6 +1,6 @@
-import { Color, Vector3, type Camera } from 'three';
+import { type Camera, Color, Vector3 } from 'three';
 import { KLAXON_INTERVAL, NO_SOUND, type SoundSink } from '../audio/Audio';
-import { NO_EFFECTS, type Effects } from '../combat/types';
+import { type Effects, NO_EFFECTS } from '../combat/types';
 import type { MissionState } from '../game/Objective';
 import type { DoorState, Level } from '../level/Level';
 import { PALETTE } from '../render/palette';
@@ -155,10 +155,10 @@ export class EscapeSequence {
     this.urgency = u;
 
     // Strobe: a raised cosine, faster and sharper as time runs out.
-    this.strobeHz = lerp(t.strobeHz, Math.pow(u, t.strobeCurve));
+    this.strobeHz = lerp(t.strobeHz, u ** t.strobeCurve);
     this.phase = (this.phase + dt * this.strobeHz) % 1;
     const sharp = lerp(t.strobeSharpness, u);
-    const wave = (p: number) => Math.pow(0.5 + 0.5 * Math.cos(2 * Math.PI * p), sharp);
+    const wave = (p: number) => (0.5 + 0.5 * Math.cos(2 * Math.PI * p)) ** sharp;
     this.pulse = wave(this.phase);
     this.tint = Math.min(1, this.time / t.tintRampTime) * t.tintAmount;
     const floor = lerp(t.strobeFloor, u);
@@ -172,7 +172,7 @@ export class EscapeSequence {
 
     // Rumble rises with urgency; each shower adds a decaying kick.
     this.kick = Math.max(0, this.kick - dt * t.rumbleKickDecay);
-    this.rumble = clamp01(lerp(t.rumble, Math.pow(u, t.rumbleCurve)) + this.kick);
+    this.rumble = clamp01(lerp(t.rumble, u ** t.rumbleCurve) + this.kick);
 
     this.updateAudio(dt, timeLeft, u);
     this.updateSparks(dt, pos, segment, u);
@@ -231,10 +231,17 @@ export class EscapeSequence {
       // Uniform point on the triangle.
       let r1 = this.rng();
       let r2 = this.rng();
-      if (r1 + r2 > 1) { r1 = 1 - r1; r2 = 1 - r2; }
+      if (r1 + r2 > 1) {
+        r1 = 1 - r1;
+        r2 = 1 - r2;
+      }
       _v.copy(tri.a).addScaledVector(_b.subVectors(tri.b, tri.a), r1).addScaledVector(_b.subVectors(tri.c, tri.a), r2);
       const d = _v.distanceTo(pos);
-      if (d < best && d <= t.sparkRange) { best = d; _a.copy(_v); _n.copy(tri.n); }
+      if (d < best && d <= t.sparkRange) {
+        best = d;
+        _a.copy(_v);
+        _n.copy(tri.n);
+      }
     }
     if (best === Infinity) return;
     _a.addScaledVector(_n, 0.05);
@@ -242,7 +249,8 @@ export class EscapeSequence {
     // Debris: dim embers and hot flecks falling from the hit point.
     const count = Math.round(lerp(t.debrisCount, u));
     for (let i = 0; i < count; i++) {
-      _v.set(...t.gravity).multiplyScalar(lerp(t.debrisSpeed, this.rng()))
+      _v.set(...t.gravity)
+        .multiplyScalar(lerp(t.debrisSpeed, this.rng()))
         .addScaledVector(_n, 0.5 + this.rng());
       _v.x += this.rng() - 0.5;
       _v.y += this.rng() - 0.5;
@@ -257,14 +265,22 @@ export class EscapeSequence {
 
   private updateGuide(dt: number, pos: Vector3, segment: number): void {
     const exit = this.exit;
-    if (!exit || segment < 0) { this.guideTarget = null; this.guideHops = -1; return; }
+    if (!exit || segment < 0) {
+      this.guideTarget = null;
+      this.guideHops = -1;
+      return;
+    }
     if (segment !== this.guideSegment) {
       this.guideSegment = segment;
       this.path = this.level.findPath(segment, exit.child);
       this.guideTimer = 0;
     }
     const path = this.path;
-    if (!path || path.length < 2) { this.guideTarget = null; this.guideHops = path ? 0 : -1; return; }
+    if (!path || path.length < 2) {
+      this.guideTarget = null;
+      this.guideHops = path ? 0 : -1;
+      return;
+    }
     this.guideHops = path.length - 1;
     this.guideTimer -= dt;
     if (this.guideTimer > 0 && this.guideTarget) return;
@@ -274,7 +290,10 @@ export class EscapeSequence {
     this.portalCenter(path[0], path[1], this.target);
     for (let i = last; i >= 2; i--) {
       this.portalCenter(path[i - 1], path[i], _a);
-      if (this.level.lineOfSight(pos, segment, _a)) { this.target.copy(_a); break; }
+      if (this.level.lineOfSight(pos, segment, _a)) {
+        this.target.copy(_a);
+        break;
+      }
     }
     this.guideTarget = this.target;
   }
@@ -302,7 +321,10 @@ export function screenGuide(target: Vector3, camera: Camera, inset = 0.85): Scre
   // Direction in the view plane; straight behind defaults to "turn down".
   let dx = local.x;
   let dy = local.y;
-  if (Math.hypot(dx, dy) < 1e-6) { dx = 0; dy = -1; }
+  if (Math.hypot(dx, dy) < 1e-6) {
+    dx = 0;
+    dy = -1;
+  }
   const angle = Math.atan2(dy, dx);
   return { x: Math.cos(angle) * inset, y: Math.sin(angle) * inset, onScreen: false, angle };
 }

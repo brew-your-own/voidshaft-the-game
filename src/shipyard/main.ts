@@ -4,9 +4,20 @@
  * bloom. Click a name for a close-up; drag to turn it; arrows step through.
  */
 import './style.css';
-import { Color, Group, HemisphereLight, Mesh, MeshBasicMaterial, PerspectiveCamera, PointLight, Scene, SphereGeometry, Vector3 } from 'three';
+import {
+  Color,
+  Group,
+  HemisphereLight,
+  Mesh,
+  MeshBasicMaterial,
+  PerspectiveCamera,
+  PointLight,
+  Scene,
+  SphereGeometry,
+  Vector3,
+} from 'three';
 import { PROPOSALS } from '../entities/robots/proposals';
-import { buildRobotMesh, setRobotEnvironment, type RobotMesh } from '../entities/robots/RobotMeshes';
+import { buildRobotMesh, type RobotMesh, setRobotEnvironment } from '../entities/robots/RobotMeshes';
 import { ROBOT_TUNING } from '../entities/robots/tuning';
 import { ROBOT_TYPES, type RobotType } from '../level/types';
 import { createNeonEnvironment } from '../render/NeonEnvironment';
@@ -63,7 +74,12 @@ const rowLabels: { el: HTMLElement; y: number }[] = [];
 ROBOT_TYPES.forEach((type, row) => {
   const entries = [
     { label: 'CURRENT', name: 'Current', note: 'The model in the game today.', build: () => buildRobotMesh(type) },
-    ...PROPOSALS.filter((p) => p.type === type).map((p) => ({ label: p.id, name: p.name, note: p.note, build: p.build })),
+    ...PROPOSALS.filter((p) => p.type === type).map((p) => ({
+      label: p.id,
+      name: p.name,
+      note: p.note,
+      build: p.build,
+    })),
   ];
   const y = (1 - row) * SPACING * 0.8;
   const rl = document.createElement('div');
@@ -106,7 +122,8 @@ function focus(i: number): void {
   ui.classList.toggle('focus', i >= 0);
   if (i < 0) return;
   const ex = exhibits[i];
-  noteEl.querySelector('h2')!.textContent = `${ex.type.toUpperCase()} ${ex.label === 'CURRENT' ? '— CURRENT' : `${ex.label} — ${ex.name.toUpperCase()}`}`;
+  noteEl.querySelector('h2')!.textContent =
+    `${ex.type.toUpperCase()} ${ex.label === 'CURRENT' ? '— CURRENT' : `${ex.label} — ${ex.name.toUpperCase()}`}`;
   noteEl.querySelector('p')!.textContent = ex.note;
 }
 
@@ -136,8 +153,12 @@ window.addEventListener('keydown', (e) => {
 
 let drag: { x: number; y: number } | null = null;
 let manual = 0;
-canvas.addEventListener('pointerdown', (e) => { drag = { x: e.clientX, y: e.clientY }; });
-window.addEventListener('pointerup', () => { drag = null; });
+canvas.addEventListener('pointerdown', (e) => {
+  drag = { x: e.clientX, y: e.clientY };
+});
+window.addEventListener('pointerup', () => {
+  drag = null;
+});
 window.addEventListener('pointermove', (e) => {
   if (!drag || focused < 0) return;
   const ex = exhibits[focused];
@@ -202,12 +223,14 @@ requestAnimationFrame(frame);
  */
 function contactSheet(indices = exhibits.flatMap((e, i) => (e.label === 'CURRENT' ? [] : [i]))): void {
   const cv = ctx.renderer.domElement;
-  const cols = 3, rows = Math.ceil(indices.length / cols);
+  const cols = 3,
+    rows = Math.ceil(indices.length / cols);
   const sheet = document.createElement('canvas');
   sheet.width = cv.width;
   sheet.height = cv.height;
   const g = sheet.getContext('2d')!;
-  const cw = cv.width / cols, ch = cv.height / rows;
+  const cw = cv.width / cols,
+    ch = cv.height / rows;
   indices.forEach((i, k) => {
     const ex = exhibits[i];
     focus(i);
@@ -215,7 +238,8 @@ function contactSheet(indices = exhibits.flatMap((e, i) => (e.label === 'CURRENT
     ex.turn.rotation.y = Math.PI - 0.75;
     ex.pivot.rotation.x = 0.3;
     ctx.composer.render();
-    const x = (k % cols) * cw, y = Math.floor(k / cols) * ch;
+    const x = (k % cols) * cw,
+      y = Math.floor(k / cols) * ch;
     g.drawImage(cv, cv.width * 0.15, cv.height * 0.05, cv.width * 0.7, cv.height * 0.7, x, y, cw, ch);
     g.fillStyle = '#00e5ff';
     g.font = `${Math.round(ch / 14)}px monospace`;
@@ -229,4 +253,15 @@ function contactSheet(indices = exhibits.flatMap((e, i) => (e.label === 'CURRENT
   document.body.appendChild(img);
 }
 
-if (import.meta.env.DEV) (window as unknown as { shipyard: unknown }).shipyard = { contactSheet, exhibits, focus, scene, ctx, camera, advance: (seconds: number) => { for (let t = 0; t < seconds; t += 1 / 60) step(1 / 60); } };
+if (import.meta.env.DEV)
+  (window as unknown as { shipyard: unknown }).shipyard = {
+    contactSheet,
+    exhibits,
+    focus,
+    scene,
+    ctx,
+    camera,
+    advance: (seconds: number) => {
+      for (let t = 0; t < seconds; t += 1 / 60) step(1 / 60);
+    },
+  };

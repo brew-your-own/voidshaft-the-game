@@ -1,6 +1,6 @@
-import { ROBOT_TYPES, type RobotType } from '../../level/types';
 import { WEAPON_TUNING } from '../../combat/Projectiles';
-import { ROBOT_TUNING, type GunTuning } from './tuning';
+import { ROBOT_TYPES, type RobotType } from '../../level/types';
+import { type GunTuning, ROBOT_TUNING } from './tuning';
 
 /** One entry of the enemy screen: lore plus figures read from the tuning. */
 export interface BestiaryEntry {
@@ -17,17 +17,20 @@ const LORE: Record<RobotType, { model: string; description: string; tactics: str
   stinger: {
     model: 'Mantis',
     description: 'A survey drone rebuilt for the hunt: a needle hull with two blade mandibles and a single red eye.',
-    tactics: 'Fast and fragile. It circles you at mid range and snipes; it breaks off and runs when badly hurt. Out-turn it and it falls apart.',
+    tactics:
+      'Fast and fragile. It circles you at mid range and snipes; it breaks off and runs when badly hurt. Out-turn it and it falls apart.',
   },
   bulwark: {
     model: 'Obelisk',
     description: 'An armoured diamond of a gun platform. A ring of gun pods turns slowly round its cyclops eye.',
-    tactics: 'Slow to move and slow to turn, but it soaks up damage and answers with laser bursts and the odd homing missile. Stay out of its front and use cover.',
+    tactics:
+      'Slow to move and slow to turn, but it soaks up damage and answers with laser bursts and the odd homing missile. Stay out of its front and use cover.',
   },
   fuse: {
     model: 'Urchin',
     description: 'A mine with a hot core showing through cracked armour and needles of uneven length.',
-    tactics: 'It hears you from every side, homes in, and detonates on contact. Shoot it before it closes — and not when it is next to you.',
+    tactics:
+      'It hears you from every side, homes in, and detonates on contact. Shoot it before it closes — and not when it is next to you.',
   },
 };
 

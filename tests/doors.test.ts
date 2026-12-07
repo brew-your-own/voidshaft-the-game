@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { PerspectiveCamera, Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
-import { Door, DOOR_TUNING } from '../src/entities/Door';
+import { DOOR_TUNING, Door } from '../src/entities/Door';
 import { SIDE } from '../src/level/geometry';
 import { Level } from '../src/level/Level';
 import { LevelBuilder } from '../src/level/LevelBuilder';
@@ -134,8 +134,11 @@ describe('PortalCuller', () => {
   it('a closed portal hides everything behind it', () => {
     const { level, a, m, c } = corridor();
     const culler = new PortalCuller(level);
-    const vis = culler.compute(cameraAt(new Vector3(0, 0, -1), new Vector3(0, 0, 10)), a,
-      (seg, side) => !(seg === a && side === SIDE.FRONT));
+    const vis = culler.compute(
+      cameraAt(new Vector3(0, 0, -1), new Vector3(0, 0, 10)),
+      a,
+      (seg, side) => !(seg === a && side === SIDE.FRONT),
+    );
     expect([vis[a], vis[m], vis[c]]).toEqual([true, false, false]);
   });
 });

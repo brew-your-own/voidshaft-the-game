@@ -43,8 +43,14 @@ export class Objective {
     if (this.over) return false;
     this.deaths++;
     this.ships--;
-    if (this.state === 'escape') { this.lose('caught'); return false; }
-    if (this.ships <= 0) { this.lose('out-of-ships'); return false; }
+    if (this.state === 'escape') {
+      this.lose('caught');
+      return false;
+    }
+    if (this.ships <= 0) {
+      this.lose('out-of-ships');
+      return false;
+    }
     return true;
   }
 

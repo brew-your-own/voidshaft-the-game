@@ -3,7 +3,7 @@ import { NO_SOUND, type SoundName, type SoundSink } from '../audio/Audio';
 import type { Effects } from '../combat/types';
 import type { Level } from '../level/Level';
 import { collideSphere } from '../physics/Collision';
-import { DEBRIS_TUNING, DebrisPool, DebrisRenderer, type DebrisCollider } from './Debris';
+import { DEBRIS_TUNING, type DebrisCollider, DebrisPool, DebrisRenderer } from './Debris';
 import { LightPool } from './LightPool';
 import { Particles } from './Particles';
 import { Shockwaves } from './Shockwaves';
@@ -102,9 +102,11 @@ export class GameEffects implements Effects {
       if (_v.dot(normal) < 0) _v.reflect(normal);
       _v.multiplyScalar(4 + Math.random() * 8);
       this.particles.emit({
-        position: pos, velocity: _v,
+        position: pos,
+        velocity: _v,
         color: _c.copy(base).lerp(WHITE, Math.random() * 0.5),
-        life: 0.25 + Math.random() * 0.3, drag: 0.02,
+        life: 0.25 + Math.random() * 0.3,
+        drag: 0.02,
       });
     }
     this.lights.flash(pos, color, 1.0, 0.12, 8);
@@ -119,15 +121,22 @@ export class GameEffects implements Effects {
     for (let i = 0; i < count; i++) {
       randomUnit(_v).multiplyScalar((3 + Math.random() * 12) * size);
       this.particles.emit({
-        position: pos, velocity: _v,
+        position: pos,
+        velocity: _v,
         color: _c.copy(i % 3 === 0 ? tint : hot).multiplyScalar(0.6 + Math.random() * 0.6),
-        life: 0.4 + Math.random() * 0.7, drag: 0.05,
+        life: 0.4 + Math.random() * 0.7,
+        drag: 0.05,
       });
     }
     // Slow glowing core.
     for (let i = 0; i < 20 * size; i++) {
       randomUnit(_v).multiplyScalar(Math.random() * 2 * size);
-      this.particles.emit({ position: pos, velocity: _v, color: _c.copy(hot).multiplyScalar(1.5), life: 0.3 + Math.random() * 0.3 });
+      this.particles.emit({
+        position: pos,
+        velocity: _v,
+        color: _c.copy(hot).multiplyScalar(1.5),
+        life: 0.3 + Math.random() * 0.3,
+      });
     }
     _c.set(color).multiplyScalar(wreck ? t.wreckShockBrightness : t.shockBrightness);
     this.shockwaves.spawn(pos, t.shockStart * size, t.shockEnd * size, t.shockLife * (0.8 + 0.2 * size), _c);
@@ -144,9 +153,11 @@ export class GameEffects implements Effects {
   trail(pos: Vector3, color: number): void {
     randomUnit(_v).multiplyScalar(0.6);
     this.particles.emit({
-      position: pos, velocity: _v,
+      position: pos,
+      velocity: _v,
       color: _c.set(color).multiplyScalar(1.2).lerp(WHITE, 0.4),
-      life: 0.35, drag: 0.1,
+      life: 0.35,
+      drag: 0.1,
     });
   }
 
@@ -173,9 +184,11 @@ export class GameEffects implements Effects {
       const heat = 1 - c.age / t.emberTime;
       randomUnit(_v).multiplyScalar(0.4);
       this.particles.emit({
-        position: c.position, velocity: _v,
+        position: c.position,
+        velocity: _v,
         color: _c.copy(EMBER).multiplyScalar(1 + 2 * heat),
-        life: 0.25 + 0.35 * heat, drag: 0.2,
+        life: 0.25 + 0.35 * heat,
+        drag: 0.2,
       });
     }
   }

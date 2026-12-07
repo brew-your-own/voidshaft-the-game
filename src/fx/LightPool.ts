@@ -29,7 +29,10 @@ export class LightPool {
     let best = Infinity;
     for (const s of this.slots) {
       const remaining = Math.max(0, s.duration - s.time) * s.peak;
-      if (remaining < best) { best = remaining; slot = s; }
+      if (remaining < best) {
+        best = remaining;
+        slot = s;
+      }
     }
     slot.light.position.copy(pos);
     slot.light.color.set(color);

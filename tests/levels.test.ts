@@ -24,10 +24,17 @@ function placements(data: LevelData): { what: string; segment: number; position:
     ...data.keys.map((k) => ({ what: `key ${k.color}`, ...k, radius: CLEARANCE.pickup })),
     ...data.pickups.map((p, i) => ({ what: `pickup ${i} (${p.kind})`, ...p, radius: CLEARANCE.pickup })),
     ...data.targets.map((t, i) => ({ what: `target ${i}`, ...t, radius: CLEARANCE.pickup })),
-    ...(data.reactor ? [
-      { what: 'reactor', segment: data.reactor.segment, position: data.reactor.position, radius: REACTOR_TUNING.radius },
-      ...data.reactor.pylons.map((p, i) => ({ what: `pylon ${i}`, ...p, radius: REACTOR_TUNING.pylonRadius })),
-    ] : []),
+    ...(data.reactor
+      ? [
+          {
+            what: 'reactor',
+            segment: data.reactor.segment,
+            position: data.reactor.position,
+            radius: REACTOR_TUNING.radius,
+          },
+          ...data.reactor.pylons.map((p, i) => ({ what: `pylon ${i}`, ...p, radius: REACTOR_TUNING.pylonRadius })),
+        ]
+      : []),
   ];
 }
 

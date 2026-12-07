@@ -11,12 +11,14 @@ import { applyWallDetail } from './WallDetail';
  * wallAccent). Geometry without them renders as plain panels.
  */
 export function createWallMaterial(): MeshStandardMaterial {
-  return applyWallDetail(new MeshStandardMaterial({
-    vertexColors: true,
-    flatShading: true,
-    roughness: 0.5,
-    metalness: 0.45,
-  }));
+  return applyWallDetail(
+    new MeshStandardMaterial({
+      vertexColors: true,
+      flatShading: true,
+      roughness: 0.5,
+      metalness: 0.45,
+    }),
+  );
 }
 
 export function createDoorMaterial(): MeshStandardMaterial {

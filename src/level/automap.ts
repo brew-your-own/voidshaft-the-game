@@ -63,7 +63,8 @@ export function buildWallLines(level: Level, seen: readonly boolean[]): MapLines
       if (!seg.sides[side].isWall) continue;
       const sv = SIDE_VERTS[side];
       for (let k = 0; k < 4; k++) {
-        const a = seg.verts[sv[k]], b = seg.verts[sv[(k + 1) % 4]];
+        const a = seg.verts[sv[k]],
+          b = seg.verts[sv[(k + 1) % 4]];
         const key = Math.min(a, b) * n + Math.max(a, b);
         if (done.has(key)) continue;
         done.add(key);
@@ -97,7 +98,11 @@ function pushLine(out: MapLines, a: Vector3, b: Vector3, color: Color): void {
 }
 
 /** Centre of the seen segments' bounding box and its radius, to frame the map. */
-export function seenBounds(level: Level, seen: readonly boolean[], out = new Vector3()): { center: Vector3; radius: number } {
+export function seenBounds(
+  level: Level,
+  seen: readonly boolean[],
+  out = new Vector3(),
+): { center: Vector3; radius: number } {
   const min = new Vector3(Infinity, Infinity, Infinity);
   const max = new Vector3(-Infinity, -Infinity, -Infinity);
   for (const seg of level.segments) {

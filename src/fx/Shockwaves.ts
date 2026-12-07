@@ -1,6 +1,16 @@
 import {
-  AdditiveBlending, Color, DoubleSide, Group, IcosahedronGeometry, InstancedMesh, Matrix4, MeshBasicMaterial,
-  Quaternion, ShaderMaterial, TorusGeometry, Vector3,
+  AdditiveBlending,
+  Color,
+  DoubleSide,
+  Group,
+  IcosahedronGeometry,
+  InstancedMesh,
+  Matrix4,
+  MeshBasicMaterial,
+  Quaternion,
+  ShaderMaterial,
+  TorusGeometry,
+  Vector3,
 } from 'three';
 
 interface Wave {
@@ -69,8 +79,14 @@ export class Shockwaves {
 
   constructor(readonly capacity = 8) {
     this.waves = Array.from({ length: capacity }, () => ({
-      active: false, center: new Vector3(), ringRotation: new Quaternion(), color: new Color(),
-      startRadius: 0, endRadius: 1, time: 0, life: 1,
+      active: false,
+      center: new Vector3(),
+      ringRotation: new Quaternion(),
+      color: new Color(),
+      startRadius: 0,
+      endRadius: 1,
+      time: 0,
+      life: 1,
     }));
     const shellMat = new ShaderMaterial({
       vertexShader: SHELL_VERTEX,
@@ -81,8 +97,13 @@ export class Shockwaves {
       toneMapped: false,
     });
     const ringMat = new MeshBasicMaterial({
-      color: 0xffffff, blending: AdditiveBlending, transparent: true, depthWrite: false,
-      side: DoubleSide, toneMapped: false, fog: false,
+      color: 0xffffff,
+      blending: AdditiveBlending,
+      transparent: true,
+      depthWrite: false,
+      side: DoubleSide,
+      toneMapped: false,
+      fog: false,
     });
     this.shell = new InstancedMesh(new IcosahedronGeometry(1, 2), shellMat, capacity);
     this.ring = new InstancedMesh(new TorusGeometry(1, 0.035, 4, 40), ringMat, capacity);
@@ -103,12 +124,22 @@ export class Shockwaves {
   }
 
   /** Starts a wave growing from `startRadius` to `endRadius` over `life` s. */
-  spawn(pos: Vector3, startRadius: number, endRadius: number, life: number, color: Color, rng: () => number = Math.random): void {
+  spawn(
+    pos: Vector3,
+    startRadius: number,
+    endRadius: number,
+    life: number,
+    color: Color,
+    rng: () => number = Math.random,
+  ): void {
     let slot = this.waves[0];
     let best = Infinity;
     for (const w of this.waves) {
       const remaining = w.active ? w.life - w.time : -1;
-      if (remaining < best) { best = remaining; slot = w; }
+      if (remaining < best) {
+        best = remaining;
+        slot = w;
+      }
     }
     slot.active = true;
     slot.center.copy(pos);
@@ -149,7 +180,9 @@ export class Shockwaves {
       _m.compose(w.center, _q.identity(), _s);
       this.shell.setMatrixAt(i, _m);
       // Hot white at first, cooling to the explosion's colour.
-      _c.setRGB(1, 1, 1).multiplyScalar((w.color.r + w.color.g + w.color.b) / 2).lerp(w.color, Math.min(1, p * 3));
+      _c.setRGB(1, 1, 1)
+        .multiplyScalar((w.color.r + w.color.g + w.color.b) / 2)
+        .lerp(w.color, Math.min(1, p * 3));
       this.shell.setColorAt(i, _c.multiplyScalar(fade));
 
       _s.setScalar(radius * 1.2);

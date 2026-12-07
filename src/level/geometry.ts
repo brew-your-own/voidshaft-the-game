@@ -29,8 +29,14 @@ export function partnerVertex(side: number, localVertex: number): number {
 
 /** Signs used to build an axis-aligned box. */
 export const BOX_SIGNS: readonly Vec3Signs[] = [
-  [-1, -1, -1], [1, -1, -1], [1, 1, -1], [-1, 1, -1],
-  [-1, -1, 1], [1, -1, 1], [1, 1, 1], [-1, 1, 1],
+  [-1, -1, -1],
+  [1, -1, -1],
+  [1, 1, -1],
+  [-1, 1, -1],
+  [-1, -1, 1],
+  [1, -1, 1],
+  [1, 1, 1],
+  [-1, 1, 1],
 ];
 type Vec3Signs = [number, number, number];
 
@@ -41,9 +47,7 @@ const _bp = new Vector3();
 const _cp = new Vector3();
 
 /** Closest point on triangle abc to p (Ericson, Real-Time Collision Detection 5.1.5). */
-export function closestPointOnTriangle(
-  p: Vector3, a: Vector3, b: Vector3, c: Vector3, out: Vector3,
-): Vector3 {
+export function closestPointOnTriangle(p: Vector3, a: Vector3, b: Vector3, c: Vector3, out: Vector3): Vector3 {
   _ab.subVectors(b, a);
   _ac.subVectors(c, a);
   _ap.subVectors(p, a);
@@ -78,12 +82,19 @@ export function closestPointOnTriangle(
   }
 
   const denom = 1 / (va + vb + vc);
-  return out.copy(a).addScaledVector(_ab, vb * denom).addScaledVector(_ac, vc * denom);
+  return out
+    .copy(a)
+    .addScaledVector(_ab, vb * denom)
+    .addScaledVector(_ac, vc * denom);
 }
 
 /** Bilinear point on quad q0..q3 (q0→q1 is u, q0→q3 is v). */
 export function bilerp(q: readonly Vector3[], u: number, v: number, out = new Vector3()): Vector3 {
-  const ax = q[0].x + (q[1].x - q[0].x) * u, ay = q[0].y + (q[1].y - q[0].y) * u, az = q[0].z + (q[1].z - q[0].z) * u;
-  const bx = q[3].x + (q[2].x - q[3].x) * u, by = q[3].y + (q[2].y - q[3].y) * u, bz = q[3].z + (q[2].z - q[3].z) * u;
+  const ax = q[0].x + (q[1].x - q[0].x) * u,
+    ay = q[0].y + (q[1].y - q[0].y) * u,
+    az = q[0].z + (q[1].z - q[0].z) * u;
+  const bx = q[3].x + (q[2].x - q[3].x) * u,
+    by = q[3].y + (q[2].y - q[3].y) * u,
+    bz = q[3].z + (q[2].z - q[3].z) * u;
   return out.set(ax + (bx - ax) * v, ay + (by - ay) * v, az + (bz - az) * v);
 }

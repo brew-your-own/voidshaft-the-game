@@ -1,4 +1,4 @@
-import { BufferGeometry, Color, Float32BufferAttribute, Vector3 } from 'three';
+import { type BufferGeometry, type Color, Float32BufferAttribute, Vector3 } from 'three';
 import { GeometrySink } from '../render/GeometrySink';
 import { WALL_KIND } from '../render/WallDetail';
 import type { Level } from './Level';
@@ -25,7 +25,8 @@ const _t = new Vector3();
 export function panelPlates(q: readonly Vector3[], plateSize: number): PanelPlates {
   _eu.subVectors(q[1], q[0]).add(_t.subVectors(q[2], q[3]));
   _ev.subVectors(q[3], q[0]).add(_t.subVectors(q[2], q[1]));
-  const lenU = _eu.length() / 2, lenV = _ev.length() / 2;
+  const lenU = _eu.length() / 2,
+    lenV = _ev.length() / 2;
   const sin = lenU > 0 && lenV > 0 ? _t.crossVectors(_eu, _ev).length() / (4 * lenU * lenV) : 1;
   const nu = Math.max(1, Math.round(lenU / plateSize));
   const nv = Math.max(1, Math.round(lenV / plateSize));
@@ -43,7 +44,12 @@ export interface PanelDetail {
 }
 
 /** Corner positions in plate units, in quad order. */
-const CORNER_UV: readonly (readonly [number, number])[] = [[0, 0], [1, 0], [1, 1], [0, 1]];
+const CORNER_UV: readonly (readonly [number, number])[] = [
+  [0, 0],
+  [1, 0],
+  [1, 1],
+  [0, 1],
+];
 
 /**
  * GeometrySink that also writes the wall detail attributes:
@@ -65,8 +71,13 @@ export class WallSink extends GeometrySink {
   }
 
   private corners(
-    q: readonly Vector3[], a: number, b: number, c: number,
-    color: Color, inside: Vector3, detail: PanelDetail | null,
+    q: readonly Vector3[],
+    a: number,
+    b: number,
+    c: number,
+    color: Color,
+    inside: Vector3,
+    detail: PanelDetail | null,
   ): void {
     const order = this.tri(q[a], q[b], q[c], color, inside) ? [a, c, b] : [a, b, c];
     for (const k of order) {
@@ -110,7 +121,8 @@ export function doorEdges(level: Level, seg: number, side: number): number[] {
     if (d === side || !level.doorAt(seg, d)) continue;
     const portal = segment.sides[d].quad;
     for (let k = 0; k < 4; k++) {
-      const a = q[k], b = q[(k + 1) % 4];
+      const a = q[k],
+        b = q[(k + 1) % 4];
       if (portal.some((p) => near(p, a)) && portal.some((p) => near(p, b)) && !edges.includes(k)) edges.push(k);
     }
   }

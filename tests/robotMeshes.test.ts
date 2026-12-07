@@ -1,19 +1,22 @@
 import { Box3, BoxGeometry, Group, Mesh, MeshBasicMaterial, Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
-import { buildRobotMesh } from '../src/entities/robots/RobotMeshes';
 import { mergeByMaterial } from '../src/entities/robots/meshKit';
+import { buildRobotMesh } from '../src/entities/robots/RobotMeshes';
 import { ROBOT_TUNING } from '../src/entities/robots/tuning';
 import { ROBOT_TYPES } from '../src/level/types';
 
 const meshCount = (o: Group) => {
   let n = 0;
-  o.traverse((c) => { if (c instanceof Mesh) n++; });
+  o.traverse((c) => {
+    if (c instanceof Mesh) n++;
+  });
   return n;
 };
 
 describe('mergeByMaterial', () => {
   it('keeps the shape and makes one mesh per material', () => {
-    const a = new MeshBasicMaterial(), b = new MeshBasicMaterial();
+    const a = new MeshBasicMaterial(),
+      b = new MeshBasicMaterial();
     const root = new Group();
     root.scale.setScalar(2);
     const p1 = new Mesh(new BoxGeometry(1, 1, 1), a);

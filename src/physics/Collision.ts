@@ -17,8 +17,13 @@ export interface CollisionResult {
  * component going into the wall, so the body slides along surfaces.
  */
 export function collideSphere(
-  level: Level, seg: number, pos: Vector3, vel: Vector3, radius: number,
-  bounce = 0.15, iterations = 4,
+  level: Level,
+  seg: number,
+  pos: Vector3,
+  vel: Vector3,
+  radius: number,
+  bounce = 0.15,
+  iterations = 4,
 ): CollisionResult {
   const walls = level.nearWalls(seg);
   const doors = level.nearDoors(seg);
@@ -42,9 +47,7 @@ export function distanceToTris(p: Vector3, tris: readonly Tri[]): number {
   return min;
 }
 
-function pushOut(
-  t: Tri, pos: Vector3, vel: Vector3, radius: number, bounce: number, result: CollisionResult,
-): boolean {
+function pushOut(t: Tri, pos: Vector3, vel: Vector3, radius: number, bounce: number, result: CollisionResult): boolean {
   // Only walls the centre is in front of. Walls of neighbouring segments
   // that lie behind us (around portal corners) must not push. Steps are
   // short relative to the radius, so the centre never crosses a wall.

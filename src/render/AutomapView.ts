@@ -1,8 +1,23 @@
 import {
-  BoxGeometry, BufferGeometry, Color, ConeGeometry, Float32BufferAttribute, Fog, Group, IcosahedronGeometry, LineBasicMaterial,
-  LineSegments, Mesh, MeshBasicMaterial, OctahedronGeometry, PerspectiveCamera, Quaternion, Scene, Vector3,
+  BoxGeometry,
+  BufferGeometry,
+  Color,
+  ConeGeometry,
+  Float32BufferAttribute,
+  Fog,
+  Group,
+  IcosahedronGeometry,
+  LineBasicMaterial,
+  LineSegments,
+  Mesh,
+  MeshBasicMaterial,
+  OctahedronGeometry,
+  PerspectiveCamera,
+  Quaternion,
+  Scene,
+  Vector3,
 } from 'three';
-import { buildDoorLines, buildWallLines, seenBounds, type MapLines } from '../level/automap';
+import { buildDoorLines, buildWallLines, type MapLines, seenBounds } from '../level/automap';
 import type { DoorState, Level } from '../level/Level';
 import type { KeyColor, RobotType } from '../level/types';
 import { KEY_PALETTE, PALETTE } from './palette';
@@ -52,8 +67,14 @@ const _v = new Vector3();
 export class AutomapView {
   readonly scene = new Scene();
   readonly camera = new PerspectiveCamera(60, 1, 0.1, 1000);
-  private readonly walls = new LineSegments(new BufferGeometry(), new LineBasicMaterial({ vertexColors: true, toneMapped: false }));
-  private readonly doors = new LineSegments(new BufferGeometry(), new LineBasicMaterial({ vertexColors: true, toneMapped: false }));
+  private readonly walls = new LineSegments(
+    new BufferGeometry(),
+    new LineBasicMaterial({ vertexColors: true, toneMapped: false }),
+  );
+  private readonly doors = new LineSegments(
+    new BufferGeometry(),
+    new LineBasicMaterial({ vertexColors: true, toneMapped: false }),
+  );
   private readonly ship = new Group();
   private readonly reactor: Mesh;
   private readonly keyMarkers = new Map<KeyColor, Mesh>();
@@ -69,7 +90,15 @@ export class AutomapView {
     this.scene.background = new Color(0x020206);
     this.scene.fog = new Fog(0x020206, 10, 100);
     // The ship: an arrow along its forward axis (-Z), with a bright tip.
-    const body = new Mesh(new ConeGeometry(0.5, 1.8, 4), new MeshBasicMaterial({ color: new Color(PALETTE.lime).multiplyScalar(1.4), wireframe: true, toneMapped: false, fog: false }));
+    const body = new Mesh(
+      new ConeGeometry(0.5, 1.8, 4),
+      new MeshBasicMaterial({
+        color: new Color(PALETTE.lime).multiplyScalar(1.4),
+        wireframe: true,
+        toneMapped: false,
+        fog: false,
+      }),
+    );
     body.rotation.x = -Math.PI / 2;
     this.ship.add(body);
     this.reactor = new Mesh(
@@ -79,7 +108,11 @@ export class AutomapView {
     for (const color of Object.keys(KEY_PALETTE) as KeyColor[]) {
       const m = new Mesh(
         new OctahedronGeometry(0.8),
-        new MeshBasicMaterial({ color: new Color(KEY_PALETTE[color]).multiplyScalar(1.8), wireframe: true, toneMapped: false }),
+        new MeshBasicMaterial({
+          color: new Color(KEY_PALETTE[color]).multiplyScalar(1.8),
+          wireframe: true,
+          toneMapped: false,
+        }),
       );
       this.keyMarkers.set(color, m);
     }
@@ -105,7 +138,10 @@ export class AutomapView {
 
   /** Frames a whole level from above and in front of its centre (map viewer). */
   overview(): void {
-    const { center, radius } = seenBounds(this.level, this.level.segments.map(() => true));
+    const { center, radius } = seenBounds(
+      this.level,
+      this.level.segments.map(() => true),
+    );
     this.target.copy(center);
     this.orbit.setFromAxisAngle(Y, Math.PI / 5).multiply(_q.setFromAxisAngle(X, -0.7));
     this.distance = clamp(radius * 1.7, 20, AUTOMAP_TUNING.maxDistance);
@@ -180,7 +216,14 @@ export class AutomapView {
       let look = this.robotLook.get(r.type);
       if (!look) {
         const m = ROBOT_MARKERS[r.type];
-        look = { geometry: m.geometry(), material: new MeshBasicMaterial({ color: new Color(m.color).multiplyScalar(1.6), wireframe: true, toneMapped: false }) };
+        look = {
+          geometry: m.geometry(),
+          material: new MeshBasicMaterial({
+            color: new Color(m.color).multiplyScalar(1.6),
+            wireframe: true,
+            toneMapped: false,
+          }),
+        };
         this.robotLook.set(r.type, look);
       }
       let marker = this.robotMarkers[i];
@@ -206,7 +249,8 @@ export class AutomapView {
       this.camera.updateProjectionMatrix();
     }
     const pass = ctx.renderPass;
-    const scene = pass.scene, camera = pass.camera;
+    const scene = pass.scene,
+      camera = pass.camera;
     pass.scene = this.scene;
     pass.camera = this.camera;
     ctx.composer.render();

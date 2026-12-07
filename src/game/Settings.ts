@@ -1,8 +1,20 @@
 /** Rebindable keyboard actions. Mouse buttons stay fixed (LMB laser, RMB missile). */
 export type Action =
-  | 'forward' | 'back' | 'strafeLeft' | 'strafeRight' | 'up' | 'down'
-  | 'rollLeft' | 'rollRight' | 'boost' | 'missile'
-  | 'lookUp' | 'lookDown' | 'lookLeft' | 'lookRight' | 'automap';
+  | 'forward'
+  | 'back'
+  | 'strafeLeft'
+  | 'strafeRight'
+  | 'up'
+  | 'down'
+  | 'rollLeft'
+  | 'rollRight'
+  | 'boost'
+  | 'missile'
+  | 'lookUp'
+  | 'lookDown'
+  | 'lookLeft'
+  | 'lookRight'
+  | 'automap';
 
 export const ACTION_LABELS: Record<Action, string> = {
   forward: 'Forward',
@@ -195,8 +207,16 @@ export function keyName(code: string): string {
   if (code.startsWith('Digit')) return code.slice(5);
   if (code.startsWith('Arrow')) return { ArrowUp: '↑', ArrowDown: '↓', ArrowLeft: '←', ArrowRight: '→' }[code] ?? code;
   const names: Record<string, string> = {
-    Space: 'Space', ShiftLeft: 'L-Shift', ShiftRight: 'R-Shift', ControlLeft: 'L-Ctrl', ControlRight: 'R-Ctrl',
-    AltLeft: 'L-Alt', AltRight: 'R-Alt', Tab: 'Tab', Enter: 'Enter', Backspace: 'Bksp',
+    Space: 'Space',
+    ShiftLeft: 'L-Shift',
+    ShiftRight: 'R-Shift',
+    ControlLeft: 'L-Ctrl',
+    ControlRight: 'R-Ctrl',
+    AltLeft: 'L-Alt',
+    AltRight: 'R-Alt',
+    Tab: 'Tab',
+    Enter: 'Enter',
+    Backspace: 'Bksp',
   };
   return names[code] ?? code.replace(/^Numpad/, 'Num ');
 }

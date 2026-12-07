@@ -1,6 +1,6 @@
 import { Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
-import { closestPointOnTriangle, OPPOSITE, SIDE, SIDE_VERTS, partnerVertex } from '../src/level/geometry';
+import { closestPointOnTriangle, OPPOSITE, partnerVertex, SIDE, SIDE_VERTS } from '../src/level/geometry';
 import { Level } from '../src/level/Level';
 import { LevelBuilder } from '../src/level/LevelBuilder';
 import { buildLevel01 } from '../src/level/levels/level01';
@@ -22,7 +22,9 @@ describe('geometry tables', () => {
   });
 
   it('closest point on triangle handles interior, edge and vertex regions', () => {
-    const a = new Vector3(0, 0, 0), b = new Vector3(2, 0, 0), c = new Vector3(0, 2, 0);
+    const a = new Vector3(0, 0, 0),
+      b = new Vector3(2, 0, 0),
+      c = new Vector3(0, 2, 0);
     const out = new Vector3();
     expect(closestPointOnTriangle(new Vector3(0.5, 0.5, 3), a, b, c, out).toArray()).toEqual([0.5, 0.5, 0]);
     expect(closestPointOnTriangle(new Vector3(1, -1, 0), a, b, c, out).toArray()).toEqual([1, 0, 0]);

@@ -3,7 +3,7 @@ name: Publish to GitHub Pages
 # Builds the game and publishes it to GitHub Pages when a version tag is pushed.
 on:
   push:
-    tags: ['v*']
+    tags: ["v*"]
   workflow_dispatch:
 
 permissions:
@@ -29,6 +29,7 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      - run: npm run lint
       - run: npm test
       - id: pages
         uses: actions/configure-pages@v6

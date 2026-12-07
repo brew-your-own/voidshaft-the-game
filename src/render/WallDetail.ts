@@ -208,7 +208,11 @@ export function patchWallShader(shader: { vertexShader: string; fragmentShader: 
   shader.fragmentShader = inject(shader.fragmentShader, 'common', PRELUDE_FRAGMENT);
   shader.fragmentShader = inject(shader.fragmentShader, 'color_fragment', MAIN_FRAGMENT);
   shader.fragmentShader = inject(shader.fragmentShader, 'roughnessmap_fragment', 'roughnessFactor *= wallRough;');
-  shader.fragmentShader = inject(shader.fragmentShader, 'emissivemap_fragment', 'totalEmissiveRadiance += wallEmissive * uWallGlow;');
+  shader.fragmentShader = inject(
+    shader.fragmentShader,
+    'emissivemap_fragment',
+    'totalEmissiveRadiance += wallEmissive * uWallGlow;',
+  );
 }
 
 /** Adds the wall detail layer to `material` (no-op when disabled). */

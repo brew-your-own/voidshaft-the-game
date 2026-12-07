@@ -1,4 +1,11 @@
-import { ACESFilmicToneMapping, PerspectiveCamera, Scene, SRGBColorSpace, Vector2, WebGLRenderer } from 'three';
+import {
+  ACESFilmicToneMapping,
+  type PerspectiveCamera,
+  type Scene,
+  SRGBColorSpace,
+  Vector2,
+  WebGLRenderer,
+} from 'three';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
@@ -43,7 +50,12 @@ export function createRenderer(canvas: HTMLCanvasElement, scene: Scene, camera: 
   const composer = new EffectComposer(renderer);
   const renderPass = new RenderPass(scene, camera);
   composer.addPass(renderPass);
-  const bloom = new UnrealBloomPass(new Vector2(1, 1), BLOOM_TUNING.strength, BLOOM_TUNING.radius, BLOOM_TUNING.threshold);
+  const bloom = new UnrealBloomPass(
+    new Vector2(1, 1),
+    BLOOM_TUNING.strength,
+    BLOOM_TUNING.radius,
+    BLOOM_TUNING.threshold,
+  );
   // A wide knee: pixels bloom in proportion to how far they pass the
   // threshold. With the default (0.01) every LED just above it blooms at
   // full strength, and LED-dense rooms flood with glow.
@@ -56,7 +68,8 @@ export function createRenderer(canvas: HTMLCanvasElement, scene: Scene, camera: 
   let scale = 1;
   const native = () => Math.min(window.devicePixelRatio || 1, MAX_PIXEL_RATIO);
   const resize = () => {
-    const w = window.innerWidth, h = window.innerHeight;
+    const w = window.innerWidth,
+      h = window.innerHeight;
     const ratio = native() * scale;
     renderer.setPixelRatio(ratio);
     composer.setPixelRatio(ratio);
@@ -68,12 +81,19 @@ export function createRenderer(canvas: HTMLCanvasElement, scene: Scene, camera: 
   resize();
   window.addEventListener('resize', resize);
   return {
-    renderer, composer, renderPass, bloom, hitFlash, resize,
+    renderer,
+    composer,
+    renderPass,
+    bloom,
+    hitFlash,
+    resize,
     setScale(s: number) {
       if (s === scale) return;
       scale = s;
       resize();
     },
-    get scale() { return scale; },
+    get scale() {
+      return scale;
+    },
   };
 }

@@ -164,7 +164,6 @@ _Status as of 2026-11-22: milestones 1–13 are done, on `main`. Next: hand play
 - **Resuming right after Esc:** browsers refuse to recapture the mouse for about a second after Esc, so a quick click on RESUME can fail and has to be repeated.
 - **Robots can't use doors,** so a closed door shuts them out. This is intended for now.
 - **Performance on real hardware** is unmeasured: the numbers above come from the browser pane at 1024×768. Adaptive resolution assumes a 60 Hz or faster display; on a slower display it would drop to 50%, so turn it off there.
-- **ESLint and Prettier** were in the original scaffold plan but were never set up.
 - **Textures:** not started, as decided.
 - **New levels unplayed by hand:** they pass the solvability and placement tests and were flown with scripted runs, but nobody has played them through. Light levels were tuned from a few screenshots only.
 - **Grid look:** the grid levels are blockier than `level01`'s hand-extruded tunnels (the shear helps). Mixing in more extruded side tunnels and rooms would add variety.
@@ -175,7 +174,8 @@ _Status as of 2026-11-22: milestones 1–13 are done, on `main`. Next: hand play
 ```bash
 npm install
 npm run dev      # dev server (5173, or the next free port)
-npm test         # Vitest tests over 11 files
+npm test         # Vitest tests over 15 files
+npm run lint     # Biome lint + format check; npm run format fixes
 npm run build    # exports levels, type-checks, builds to dist/
 ```
 

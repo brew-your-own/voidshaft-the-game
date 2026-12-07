@@ -65,12 +65,17 @@ export class ProjectileSystem {
   ) {}
 
   spawn(
-    kind: ProjectileKind, faction: Faction, position: Vector3, direction: Vector3, segment: number,
+    kind: ProjectileKind,
+    faction: Faction,
+    position: Vector3,
+    direction: Vector3,
+    segment: number,
     opts: SpawnOptions = {},
   ): Projectile {
     const speed = opts.speed ?? WEAPON_TUNING[kind].speed;
     const p: Projectile = {
-      kind, faction,
+      kind,
+      faction,
       position: position.clone(),
       velocity: direction.clone().normalize().multiplyScalar(speed),
       segment,
@@ -110,7 +115,10 @@ export class ProjectileSystem {
       if (!d.alive || d.faction === p.faction) continue;
       const fuse = p.kind === 'missile' ? WEAPON_TUNING.missile.proximityFuse : 0;
       const t = segmentSphere(p.position, _next, d.position, d.radius + fuse);
-      if (t >= 0 && t < tBest) { tBest = t; victim = d; }
+      if (t >= 0 && t < tBest) {
+        tBest = t;
+        victim = d;
+      }
     }
 
     if (victim && p.faction === 'player') this.playerHits++;
@@ -183,7 +191,15 @@ export class ProjectileSystem {
   private detonate(p: Projectile, at: Vector3, direct: Damageable | null): void {
     const cfg = WEAPON_TUNING.missile;
     direct?.damage(cfg.damage * p.damageScale, at);
-    this.explode(at, p.faction, cfg.splashDamage * p.damageScale, cfg.splashRadius, 1.4, PROJECTILE_COLORS[p.faction], p.segment);
+    this.explode(
+      at,
+      p.faction,
+      cfg.splashDamage * p.damageScale,
+      cfg.splashRadius,
+      1.4,
+      PROJECTILE_COLORS[p.faction],
+      p.segment,
+    );
   }
 
   /**
@@ -191,8 +207,14 @@ export class ProjectileSystem {
    * closed doors. The `faction`'s own side takes a reduced share.
    */
   explode(
-    at: Vector3, faction: Faction, damage: number, radius: number, size: number, color: number,
-    segment = -1, wreck = false,
+    at: Vector3,
+    faction: Faction,
+    damage: number,
+    radius: number,
+    size: number,
+    color: number,
+    segment = -1,
+    wreck = false,
   ): void {
     const cfg = WEAPON_TUNING.missile;
     this.effects.explosion(at, size, color, wreck);

@@ -11,9 +11,17 @@ import { ESCAPE_TUNING } from '../fx/EscapeSequence';
 const audio = new AudioEngine();
 const SOUNDS: { key: VariantSound; title: string; hint: string }[] = [
   { key: 'laser', title: 'Laser', hint: 'Your primary weapon: fires 5 times a second.' },
-  { key: 'explosion', title: 'Explosion', hint: 'Robots and the reactor blowing up. Size 1 is a small robot, 3 the reactor.' },
+  {
+    key: 'explosion',
+    title: 'Explosion',
+    hint: 'Robots and the reactor blowing up. Size 1 is a small robot, 3 the reactor.',
+  },
   { key: 'hit', title: 'Hit', hint: 'You take damage. Severity follows the damage, like the red flash.' },
-  { key: 'klaxon', title: 'Escape alarm', hint: 'After the reactor dies: a siren bed plus a blast every 2.6 s, speeding up to every 0.9 s as time runs out. A card plays 8 s at the urgency below; the preview runs a 20 s escape, ending with the countdown voice.' },
+  {
+    key: 'klaxon',
+    title: 'Escape alarm',
+    hint: 'After the reactor dies: a siren bed plus a blast every 2.6 s, speeding up to every 0.9 s as time runs out. A card plays 8 s at the urgency below; the preview runs a 20 s escape, ending with the countdown voice.',
+  },
 ];
 
 const selected: Record<VariantSound, string> = { laser: 'A', explosion: 'A', hit: 'A', klaxon: 'A' };
@@ -40,7 +48,8 @@ root.innerHTML = `
       <span class="hint">laser bursts, a hit, an explosion, with your picks</span>
     </div>
   </section>
-  ${SOUNDS.map((s) => `
+  ${SOUNDS.map(
+    (s) => `
     <section class="sound" data-sound="${s.key}">
       <h2>${s.title}</h2>
       <p class="hint">${s.hint}</p>
@@ -48,27 +57,44 @@ root.innerHTML = `
         ${s.key === 'laser' ? '<button data-act="burst">▶ Burst of 8 shots</button>' : ''}
         ${s.key === 'explosion' ? slider('size', 'Size', 0.5, 3, 0.1, params.size, '') : ''}
         ${s.key === 'hit' ? slider('severity', 'Severity', 0, 1, 0.05, params.severity, '') : ''}
-        ${s.key === 'klaxon' ? `${slider('urgency', 'Urgency', 0, 1, 0.05, params.urgency, '')}
-          <button data-act="escape">▶ Escape preview (20 s)</button><button data-act="stop">■ Stop</button>` : ''}
+        ${
+          s.key === 'klaxon'
+            ? `${slider('urgency', 'Urgency', 0, 1, 0.05, params.urgency, '')}
+          <button data-act="escape">▶ Escape preview (20 s)</button><button data-act="stop">■ Stop</button>`
+            : ''
+        }
       </div>
       <div class="cards">
-        ${SOUND_VARIANTS[s.key].map((v) => `
+        ${SOUND_VARIANTS[s.key]
+          .map(
+            (v) => `
           <button class="card" data-variant="${v.id}">
             <b>${v.id}</b> ${v.name}
             <span>${v.note}</span>
-          </button>`).join('')}
+          </button>`,
+          )
+          .join('')}
       </div>
-    </section>`).join('')}
+    </section>`,
+  ).join('')}
   <footer>
     <h2>Your picks</h2>
     <code data-summary></code>
     <button data-act="copy">Copy</button>
   </footer>`;
 
-function slider(key: string, label: string, min: number, max: number, step: number, value: number, unit: string): string {
+function slider(
+  key: string,
+  label: string,
+  min: number,
+  max: number,
+  step: number,
+  value: number,
+  unit: string,
+): string {
   return `<label class="slider"><span>${label}</span>
     <input type="range" data-param="${key}" min="${min}" max="${max}" step="${step}" value="${value}">
-    <output data-out="${key}">${fmt(value)}${unit ? ' ' + unit : ''}</output></label>`;
+    <output data-out="${key}">${fmt(value)}${unit ? ` ${unit}` : ''}</output></label>`;
 }
 
 function fmt(v: number): string {
@@ -84,7 +110,8 @@ function apply(): void {
   audio.setMix(mix);
   for (const el of root.querySelectorAll<HTMLElement>('.sound')) {
     const key = el.dataset.sound as VariantSound;
-    for (const c of el.querySelectorAll<HTMLElement>('.card')) c.classList.toggle('on', c.dataset.variant === selected[key]);
+    for (const c of el.querySelectorAll<HTMLElement>('.card'))
+      c.classList.toggle('on', c.dataset.variant === selected[key]);
   }
   root.querySelector('[data-summary]')!.textContent =
     `laser ${selected.laser} · explosion ${selected.explosion} · hit ${selected.hit} · alarm ${selected.klaxon} · ` +
@@ -108,7 +135,10 @@ function runAlarm(seconds: number, urgencyAt: (t: number) => number, voice: bool
   let lastSecond = -1;
   const tick = () => {
     const t = (performance.now() - start) / 1000;
-    if (t >= seconds) { stopAlarm(); return; }
+    if (t >= seconds) {
+      stopAlarm();
+      return;
+    }
     const u = urgencyAt(t);
     audio.setAlarm(true, u);
     if (t >= next) {
@@ -119,7 +149,10 @@ function runAlarm(seconds: number, urgencyAt: (t: number) => number, voice: bool
     const left = seconds - t;
     if (voice && left < ESCAPE_TUNING.finalSeconds) {
       const second = Math.ceil(left);
-      if (second !== lastSecond) { lastSecond = second; audio.play('countdown', undefined, second); }
+      if (second !== lastSecond) {
+        lastSecond = second;
+        audio.play('countdown', undefined, second);
+      }
     }
   };
   tick();
@@ -178,7 +211,11 @@ root.addEventListener('input', (e) => {
     audio.unlock();
     ambient = t.checked;
     audio.setEngine(ambient ? 18 : 0, false);
-    audio.setVolumes(Number(root.querySelector<HTMLInputElement>('[data-param="volume"]')!.value), 0.9, ambient ? 0.5 : 0);
+    audio.setVolumes(
+      Number(root.querySelector<HTMLInputElement>('[data-param="volume"]')!.value),
+      0.9,
+      ambient ? 0.5 : 0,
+    );
     return;
   }
   const key = t.dataset.param;

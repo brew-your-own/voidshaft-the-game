@@ -1,7 +1,7 @@
 import { Color, PerspectiveCamera, Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
 import type { SoundName } from '../src/audio/Audio';
-import { NO_EFFECTS, type Effects } from '../src/combat/types';
+import { type Effects, NO_EFFECTS } from '../src/combat/types';
 import { ESCAPE_TUNING, EscapeSequence, screenGuide } from '../src/fx/EscapeSequence';
 import type { ParticleSpec } from '../src/fx/Particles';
 import { StaticLights } from '../src/fx/StaticLights';
@@ -30,7 +30,8 @@ function corridor() {
 function runTo(seq: EscapeSequence, level: Level, countdown: number, timeLeft: number, seg = 0) {
   const pos = level.segments[seg].center;
   const dt = 1 / 60;
-  for (let t = countdown; t > timeLeft; t -= dt) seq.update(dt, 'escape', Math.max(timeLeft, t - dt), countdown, pos, seg);
+  for (let t = countdown; t > timeLeft; t -= dt)
+    seq.update(dt, 'escape', Math.max(timeLeft, t - dt), countdown, pos, seg);
 }
 
 describe('EscapeSequence', () => {
@@ -48,7 +49,13 @@ describe('EscapeSequence', () => {
   it('rumble, strobe rate and urgency rise as time runs out', () => {
     const { level } = corridor();
     const samples = [50, 30, 15, 5, 0.5].map((left) => {
-      const seq = new EscapeSequence(level, NO_EFFECTS, () => {}, undefined, () => 0.5);
+      const seq = new EscapeSequence(
+        level,
+        NO_EFFECTS,
+        () => {},
+        undefined,
+        () => 0.5,
+      );
       runTo(seq, level, 60, left);
       return seq;
     });
@@ -93,7 +100,7 @@ describe('EscapeSequence', () => {
     for (let i = 0; i < 120; i++) {
       seq.update(1 / 60, 'escape', 20 - i / 60, 30, new Vector3(), 0);
       apply();
-      seen.add(Math.round(light.intensity / steady * 20));
+      seen.add(Math.round((light.intensity / steady) * 20));
     }
     expect(seen.size).toBeGreaterThan(5);
 
@@ -118,7 +125,9 @@ describe('EscapeSequence', () => {
     const { level } = corridor();
     const played: { name: SoundName; at: number; scale?: number }[] = [];
     let now = 0;
-    const seq = new EscapeSequence(level, NO_EFFECTS, () => {}, { play: (name, _p, scale) => played.push({ name, at: now, scale }) });
+    const seq = new EscapeSequence(level, NO_EFFECTS, () => {}, {
+      play: (name, _p, scale) => played.push({ name, at: now, scale }),
+    });
     const dt = 1 / 60;
     for (let t = 60; t > 0.01; t -= dt) {
       now = 60 - t;
@@ -138,11 +147,16 @@ describe('EscapeSequence', () => {
     let phase: 'early' | 'mid' | 'late' = 'early';
     const impacts = { early: 0, mid: 0, late: 0 };
     let debris = 0;
-    const effects: Effects = { ...NO_EFFECTS, impact: (pos) => {
-      impacts[phase]++;
-      expect(pos.distanceTo(at)).toBeLessThanOrEqual(ESCAPE_TUNING.sparkRange + 0.1);
-    } };
-    const seq = new EscapeSequence(level, effects, (_p: ParticleSpec) => { debris++; });
+    const effects: Effects = {
+      ...NO_EFFECTS,
+      impact: (pos) => {
+        impacts[phase]++;
+        expect(pos.distanceTo(at)).toBeLessThanOrEqual(ESCAPE_TUNING.sparkRange + 0.1);
+      },
+    };
+    const seq = new EscapeSequence(level, effects, (_p: ParticleSpec) => {
+      debris++;
+    });
     const dt = 1 / 60;
     for (let t = 60; t > 0.01; t -= dt) {
       phase = t > 50 ? 'early' : t < 10 ? 'late' : 'mid';

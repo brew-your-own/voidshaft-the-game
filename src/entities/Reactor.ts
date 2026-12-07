@@ -1,6 +1,17 @@
 import {
-  AdditiveBlending, Color, CylinderGeometry, Group, IcosahedronGeometry, Mesh, MeshBasicMaterial,
-  MeshStandardMaterial, OctahedronGeometry, PointLight, SphereGeometry, TorusGeometry, Vector3,
+  AdditiveBlending,
+  Color,
+  CylinderGeometry,
+  Group,
+  IcosahedronGeometry,
+  Mesh,
+  MeshBasicMaterial,
+  MeshStandardMaterial,
+  OctahedronGeometry,
+  PointLight,
+  SphereGeometry,
+  TorusGeometry,
+  Vector3,
 } from 'three';
 import type { ProjectileSystem } from '../combat/Projectiles';
 import type { Damageable, Effects } from '../combat/types';
@@ -41,7 +52,12 @@ class Pylon implements Damageable {
   private readonly led: MeshBasicMaterial;
   private readonly ledColor = new Color(PALETTE.cyan).multiplyScalar(3);
 
-  constructor(position: Vector3, public segment: number, core: Vector3, private readonly owner: Reactor) {
+  constructor(
+    position: Vector3,
+    public segment: number,
+    core: Vector3,
+    private readonly owner: Reactor,
+  ) {
     this.position = position.clone();
     this.led = new MeshBasicMaterial({ color: this.ledColor.clone(), toneMapped: false });
     const body = new Mesh(
@@ -145,8 +161,12 @@ export class Reactor implements Damageable {
       this.object.add(ring);
     }
     this.shieldMat = new MeshBasicMaterial({
-      color: new Color(PALETTE.cyan), transparent: true, opacity: 0.1,
-      blending: AdditiveBlending, depthWrite: false, toneMapped: false,
+      color: new Color(PALETTE.cyan),
+      transparent: true,
+      opacity: 0.1,
+      blending: AdditiveBlending,
+      depthWrite: false,
+      toneMapped: false,
     });
     this.shield = new Mesh(new SphereGeometry(REACTOR_TUNING.shieldRadius, 24, 16), this.shieldMat);
     this.object.add(this.shield);
@@ -232,14 +252,20 @@ export class Reactor implements Damageable {
           dir.y += (this.rng() - 0.5) * 2 * t.volley.spread;
           dir.z += (this.rng() - 0.5) * 2 * t.volley.spread;
         }
-        this.projectiles.spawn('laser', 'enemy', muzzle, dir, seg, { speed: t.volley.speed, damageScale: t.volley.damageScale });
+        this.projectiles.spawn('laser', 'enemy', muzzle, dir, seg, {
+          speed: t.volley.speed,
+          damageScale: t.volley.damageScale,
+        });
       }
       this.effects.muzzleFlash(muzzle, PALETTE.red);
       this.effects.sound('enemyLaser', muzzle);
     }
     if (!this.shielded && this.missileTimer <= 0) {
       this.missileTimer = t.missile.interval;
-      this.projectiles.spawn('missile', 'enemy', muzzle, aim, seg, { speed: t.missile.speed, damageScale: t.missile.damageScale });
+      this.projectiles.spawn('missile', 'enemy', muzzle, aim, seg, {
+        speed: t.missile.speed,
+        damageScale: t.missile.damageScale,
+      });
       this.effects.sound('enemyMissile', muzzle);
     }
   }
@@ -262,8 +288,14 @@ export class Reactor implements Damageable {
     const before = Math.floor(this.dying / 0.15);
     this.dying += dt;
     if (Math.floor(this.dying / 0.15) > before) {
-      _v.set(this.rng() - 0.5, this.rng() - 0.5, this.rng() - 0.5).normalize().multiplyScalar(t.radius * this.rng());
-      this.effects.explosion(_v.add(this.position), 0.8 + this.rng() * 0.6, this.rng() < 0.5 ? PALETTE.amber : PALETTE.red);
+      _v.set(this.rng() - 0.5, this.rng() - 0.5, this.rng() - 0.5)
+        .normalize()
+        .multiplyScalar(t.radius * this.rng());
+      this.effects.explosion(
+        _v.add(this.position),
+        0.8 + this.rng() * 0.6,
+        this.rng() < 0.5 ? PALETTE.amber : PALETTE.red,
+      );
     }
     this.core.color.copy(WHITE).multiplyScalar(0.5 + this.rng());
     this.rings[0].rotation.z += dt * 8;

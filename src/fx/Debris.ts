@@ -1,5 +1,12 @@
 import {
-  BufferAttribute, BufferGeometry, Color, InstancedMesh, Matrix4, MeshStandardMaterial, Quaternion, Vector3,
+  BufferAttribute,
+  BufferGeometry,
+  Color,
+  InstancedMesh,
+  Matrix4,
+  MeshStandardMaterial,
+  Quaternion,
+  Vector3,
 } from 'three';
 
 export const DEBRIS_TUNING = {
@@ -79,7 +86,10 @@ export class DebrisPool {
     let best = Infinity;
     for (const c of this.chunks) {
       const remaining = c.active ? c.life : -1;
-      if (remaining < best) { best = remaining; slot = c; }
+      if (remaining < best) {
+        best = remaining;
+        slot = c;
+      }
       if (remaining < 0) break;
     }
     const t = DEBRIS_TUNING;
@@ -105,12 +115,15 @@ export class DebrisPool {
     const t = DEBRIS_TUNING;
     const steps = Math.max(1, Math.ceil(dt / t.maxStep));
     const h = dt / steps;
-    const keep = Math.pow(t.drag, h);
+    const keep = t.drag ** h;
     for (const c of this.chunks) {
       if (!c.active) continue;
       c.life -= dt;
       c.age += dt;
-      if (c.life <= 0) { c.active = false; continue; }
+      if (c.life <= 0) {
+        c.active = false;
+        continue;
+      }
       for (let i = 0; i < steps && c.active; i++) {
         c.velocity.multiplyScalar(keep);
         c.position.addScaledVector(c.velocity, h);
@@ -157,7 +170,10 @@ export class DebrisRenderer {
 
   constructor(readonly pool: DebrisPool) {
     const material = new MeshStandardMaterial({
-      color: 0xffffff, flatShading: true, metalness: 0.45, roughness: 0.5,
+      color: 0xffffff,
+      flatShading: true,
+      metalness: 0.45,
+      roughness: 0.5,
       emissive: 0x0c0a14,
     });
     this.mesh = new InstancedMesh(makeShardGeometry(), material, pool.capacity);
@@ -181,7 +197,10 @@ export class DebrisRenderer {
     for (let i = 0; i < chunks.length; i++) {
       const c = chunks[i];
       const f = DebrisPool.fadeScale(c);
-      if (f <= 0) { this.mesh.setMatrixAt(i, ZERO); continue; }
+      if (f <= 0) {
+        this.mesh.setMatrixAt(i, ZERO);
+        continue;
+      }
       _s.copy(c.scale).multiplyScalar(f);
       _m.compose(c.position, c.rotation, _s);
       this.mesh.setMatrixAt(i, _m);
@@ -193,13 +212,22 @@ export class DebrisRenderer {
 /** An irregular, flattened octahedron: reads as a torn hull plate. */
 function makeShardGeometry(): BufferGeometry {
   const v = [
-    [0.0, 0.55, 0.1], [0.0, -0.45, -0.05], // top, bottom
-    [0.75, 0.05, 0.0], [-0.6, -0.05, 0.15], // right, left
-    [0.1, 0.0, 0.8], [-0.05, 0.1, -0.55], // front, back
+    [0.0, 0.55, 0.1],
+    [0.0, -0.45, -0.05], // top, bottom
+    [0.75, 0.05, 0.0],
+    [-0.6, -0.05, 0.15], // right, left
+    [0.1, 0.0, 0.8],
+    [-0.05, 0.1, -0.55], // front, back
   ];
   const faces = [
-    [0, 4, 2], [0, 2, 5], [0, 5, 3], [0, 3, 4],
-    [1, 2, 4], [1, 5, 2], [1, 3, 5], [1, 4, 3],
+    [0, 4, 2],
+    [0, 2, 5],
+    [0, 5, 3],
+    [0, 3, 4],
+    [1, 2, 4],
+    [1, 5, 2],
+    [1, 3, 5],
+    [1, 4, 3],
   ];
   const pos = new Float32Array(faces.length * 9);
   faces.forEach((f, i) => f.forEach((vi, j) => pos.set(v[vi], i * 9 + j * 3)));

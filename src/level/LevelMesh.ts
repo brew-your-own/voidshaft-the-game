@@ -43,7 +43,18 @@ export function buildLevelMesh(level: Level): LevelMeshes {
     const dot = ledGlow(accent, DOT_BOOST);
     seg.sides.forEach((side, s) => {
       if (!side.isWall) return;
-      const wall: WallContext = { walls, leds, rng, detailRng, base, accent, led, dot, white, doorEdges: doorEdges(level, seg.index, s) };
+      const wall: WallContext = {
+        walls,
+        leds,
+        rng,
+        detailRng,
+        base,
+        accent,
+        led,
+        dot,
+        white,
+        doorEdges: doorEdges(level, seg.index, s),
+      };
       buildWall(seg, side.quad, wall);
     });
     const group = new Group();
@@ -92,21 +103,36 @@ function buildWall(seg: Segment, q: Vector3[], ctx: WallContext): void {
 
   for (let i = 0; i < nu; i++) {
     for (let j = 0; j < nv; j++) {
-      const u0 = i / nu, u1 = (i + 1) / nu, v0 = j / nv, v1 = (j + 1) / nv;
+      const u0 = i / nu,
+        u1 = (i + 1) / nu,
+        v0 = j / nv,
+        v1 = (j + 1) / nv;
       const outer = [bilerp(q, u0, v0), bilerp(q, u1, v0), bilerp(q, u1, v1), bilerp(q, u0, v1)];
       const inner = [
-        bilerp(q, u0 + insetU, v0 + insetV), bilerp(q, u1 - insetU, v0 + insetV),
-        bilerp(q, u1 - insetU, v1 - insetV), bilerp(q, u0 + insetU, v1 - insetV),
+        bilerp(q, u0 + insetU, v0 + insetV),
+        bilerp(q, u1 - insetU, v0 + insetV),
+        bilerp(q, u1 - insetU, v1 - insetV),
+        bilerp(q, u0 + insetU, v1 - insetV),
       ].map((p) => p.addScaledVector(normal, PANEL_RAISE));
 
-      const shade = base.clone().multiplyScalar(tilt * (0.75 + rng() * 0.5)).lerp(accent, 0.04);
+      const shade = base
+        .clone()
+        .multiplyScalar(tilt * (0.75 + rng() * 0.5))
+        .lerp(accent, 0.04);
       const hazard = hazardEdge(ctx.doorEdges, i, j, nu, nv);
-      walls.detailQuad(inner, shade, inside, WALL_DETAIL_TUNING.enabled ? {
-        plates: panelPlates(inner, WALL_DETAIL_TUNING.plateSize),
-        seed: detailRng(),
-        kind: hazard < 0 ? WALL_KIND.PLATE : WALL_KIND.HAZARD + hazard,
-        accent,
-      } : null);
+      walls.detailQuad(
+        inner,
+        shade,
+        inside,
+        WALL_DETAIL_TUNING.enabled
+          ? {
+              plates: panelPlates(inner, WALL_DETAIL_TUNING.plateSize),
+              seed: detailRng(),
+              kind: hazard < 0 ? WALL_KIND.PLATE : WALL_KIND.HAZARD + hazard,
+              accent,
+            }
+          : null,
+      );
       const bevel = shade.clone().multiplyScalar(0.55);
       for (let k = 0; k < 4; k++) {
         const k1 = (k + 1) % 4;
@@ -114,11 +140,15 @@ function buildWall(seg: Segment, q: Vector3[], ctx: WallContext): void {
       }
 
       if (rng() < DOT_CHANCE) {
-        const du = (u1 - u0) * 0.18, dv = (v1 - v0) * 0.18;
-        const cu = (u0 + u1) / 2, cv = (v0 + v1) / 2;
+        const du = (u1 - u0) * 0.18,
+          dv = (v1 - v0) * 0.18;
+        const cu = (u0 + u1) / 2,
+          cv = (v0 + v1) / 2;
         const dot = [
-          bilerp(q, cu - du, cv - dv), bilerp(q, cu + du, cv - dv),
-          bilerp(q, cu + du, cv + dv), bilerp(q, cu - du, cv + dv),
+          bilerp(q, cu - du, cv - dv),
+          bilerp(q, cu + du, cv - dv),
+          bilerp(q, cu + du, cv + dv),
+          bilerp(q, cu - du, cv + dv),
         ].map((p) => p.addScaledVector(normal, PANEL_RAISE + 0.02));
         leds.quad(dot[0], dot[1], dot[2], dot[3], rng() < 0.6 ? dotColor : white, inside);
       }
@@ -127,7 +157,8 @@ function buildWall(seg: Segment, q: Vector3[], ctx: WallContext): void {
 
   // LED strips along the four edges of the wall.
   for (let k = 0; k < 4; k++) {
-    const a = q[k], b = q[(k + 1) % 4];
+    const a = q[k],
+      b = q[(k + 1) % 4];
     const along = new Vector3().subVectors(b, a);
     const w = new Vector3().crossVectors(normal, along).normalize();
     if (w.dot(new Vector3().subVectors(faceCenter, a)) < 0) w.negate();

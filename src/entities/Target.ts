@@ -1,4 +1,13 @@
-import { Color, Group, IcosahedronGeometry, Mesh, MeshBasicMaterial, MeshStandardMaterial, TorusGeometry, Vector3 } from 'three';
+import {
+  Color,
+  Group,
+  IcosahedronGeometry,
+  Mesh,
+  MeshBasicMaterial,
+  MeshStandardMaterial,
+  TorusGeometry,
+  Vector3,
+} from 'three';
 import type { Damageable, Effects } from '../combat/types';
 import type { TargetData } from '../level/types';
 import { PALETTE } from '../render/palette';
@@ -19,7 +28,10 @@ export class Target implements Damageable {
   private readonly ring: MeshBasicMaterial;
   private readonly ringColor = new Color(PALETTE.red).multiplyScalar(3);
 
-  constructor(data: TargetData, private readonly effects: Effects) {
+  constructor(
+    data: TargetData,
+    private readonly effects: Effects,
+  ) {
     this.position = new Vector3(...data.position);
     this.segment = data.segment;
     const hull = new Mesh(

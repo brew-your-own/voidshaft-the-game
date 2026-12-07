@@ -34,9 +34,12 @@ interface Cell {
 
 /** Direction of each side in grid steps. */
 const STEP: Record<number, [number, number, number]> = {
-  [SIDE.LEFT]: [-1, 0, 0], [SIDE.RIGHT]: [1, 0, 0],
-  [SIDE.BOTTOM]: [0, -1, 0], [SIDE.TOP]: [0, 1, 0],
-  [SIDE.BACK]: [0, 0, -1], [SIDE.FRONT]: [0, 0, 1],
+  [SIDE.LEFT]: [-1, 0, 0],
+  [SIDE.RIGHT]: [1, 0, 0],
+  [SIDE.BOTTOM]: [0, -1, 0],
+  [SIDE.TOP]: [0, 1, 0],
+  [SIDE.BACK]: [0, 0, -1],
+  [SIDE.FRONT]: [0, 0, 1],
 };
 
 /**
@@ -57,7 +60,10 @@ export class GridLayout {
   private readonly offsets: { x: number[][]; y: number[][]; z: number[][] };
   private built = false;
 
-  constructor(private readonly b: LevelBuilder, private readonly opts: GridOptions) {
+  constructor(
+    private readonly b: LevelBuilder,
+    private readonly opts: GridOptions,
+  ) {
     const rng = mulberry32(opts.seed ?? 1);
     const warp = opts.warp ?? 0;
     const table = () => Array.from({ length: 64 }, () => (rng() * 2 - 1) * warp);
@@ -81,8 +87,14 @@ export class GridLayout {
           const color = this.opts.legend[ch];
           if (color === undefined) throw new Error(`GridLayout: '${ch}' is not in the legend`);
           const verts = [
-            [0, 0, 0], [1, 0, 0], [1, 1, 0], [0, 1, 0],
-            [0, 0, 1], [1, 0, 1], [1, 1, 1], [0, 1, 1],
+            [0, 0, 0],
+            [1, 0, 0],
+            [1, 1, 0],
+            [0, 1, 0],
+            [0, 0, 1],
+            [1, 0, 1],
+            [1, 1, 1],
+            [0, 1, 1],
           ].map(([dx, dy, dz]) => this.latticeVertex(x + dx, y + dy, z + dz));
           const cell: Cell = { ch, x, y, z, seg: this.b.addSegment(verts, color) };
           this.cellMap.set(key(x, y, z), cell);
@@ -136,7 +148,8 @@ export class GridLayout {
         if (n?.ch === to && this.b.segments[cell.seg].children[side] === n.seg) found.push({ segment: cell.seg, side });
       }
     }
-    if (found.length !== 1) throw new Error(`GridLayout: ${found.length} portals between '${from}' and '${to}', expected 1`);
+    if (found.length !== 1)
+      throw new Error(`GridLayout: ${found.length} portals between '${from}' and '${to}', expected 1`);
     return found[0];
   }
 
@@ -169,11 +182,13 @@ export class GridLayout {
       const [sx, sy, sz] = this.opts.size;
       const o = this.opts.origin ?? [0, 0, 0];
       const { x, y, z } = this.offsets;
-      v = this.b.addVertex(new Vector3(
-        o[0] + edge(sx, i) + x[0][wrap(j)] + x[1][wrap(k)],
-        o[1] + edge(sy, j) + y[0][wrap(i)] + y[1][wrap(k)],
-        o[2] + edge(sz, k) + z[0][wrap(i)] + z[1][wrap(j)],
-      ));
+      v = this.b.addVertex(
+        new Vector3(
+          o[0] + edge(sx, i) + x[0][wrap(j)] + x[1][wrap(k)],
+          o[1] + edge(sy, j) + y[0][wrap(i)] + y[1][wrap(k)],
+          o[2] + edge(sz, k) + z[0][wrap(i)] + z[1][wrap(j)],
+        ),
+      );
       this.lattice.set(id, v);
     }
     return v;

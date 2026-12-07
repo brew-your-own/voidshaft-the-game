@@ -64,9 +64,7 @@ export class Level {
     this.name = data.name;
     this.vertices = data.vertices.map(([x, y, z]) => new Vector3(x, y, z));
     this.segments = data.segments.map((s, index) => {
-      const center = s.verts
-        .reduce((acc, i) => acc.add(this.vertices[i]), new Vector3())
-        .multiplyScalar(1 / 8);
+      const center = s.verts.reduce((acc, i) => acc.add(this.vertices[i]), new Vector3()).multiplyScalar(1 / 8);
       const sides = SIDE_VERTS.map((sv, side): SideGeom => {
         const quad = sv.map((lv) => this.vertices[s.verts[lv]]);
         // Split along q0-q2; neighbouring segments share this diagonal.
@@ -87,10 +85,18 @@ export class Level {
       const center = side.quad.reduce((acc, v) => acc.add(v), new Vector3()).multiplyScalar(0.25);
       const normal = side.tris[0].n.clone().add(side.tris[1].n).normalize();
       const door: DoorState = {
-        index, segment: d.segment, side: d.side, child, key: d.key, exit: !!d.exit,
-        quad: side.quad, center, normal,
+        index,
+        segment: d.segment,
+        side: d.side,
+        child,
+        key: d.key,
+        exit: !!d.exit,
+        quad: side.quad,
+        center,
+        normal,
         tris: [...side.tris, ...this.segments[child].sides[OPPOSITE[d.side]].tris],
-        openAmount: 0, solid: true,
+        openAmount: 0,
+        solid: true,
       };
       this.doorByPortal[d.segment * 6 + d.side] = door;
       this.doorByPortal[child * 6 + OPPOSITE[d.side]] = door;
@@ -190,7 +196,10 @@ export class Level {
       let bestScore = -Infinity;
       for (const s of this.neighbourhood(hint, 2)) {
         const score = this.containment(p, s);
-        if (score > bestScore) { bestScore = score; best = s; }
+        if (score > bestScore) {
+          bestScore = score;
+          best = s;
+        }
       }
       if (bestScore >= -CONTAIN_EPS) return best;
     }
@@ -198,7 +207,10 @@ export class Level {
     let bestScore = -Infinity;
     for (let s = 0; s < this.segments.length; s++) {
       const score = this.containment(p, s);
-      if (score > bestScore) { bestScore = score; best = s; }
+      if (score > bestScore) {
+        bestScore = score;
+        best = s;
+      }
     }
     return bestScore >= -CONTAIN_EPS ? best : -1;
   }
@@ -224,7 +236,10 @@ export class Level {
       const next: number[] = [];
       for (const s of frontier) {
         for (const c of this.segments[s].children) {
-          if (c >= 0 && !seen.has(c)) { seen.add(c); next.push(c); }
+          if (c >= 0 && !seen.has(c)) {
+            seen.add(c);
+            next.push(c);
+          }
         }
       }
       frontier = next;

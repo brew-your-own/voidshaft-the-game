@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { chooseLevel, levelNumber, nextLevel, parseLevelIndex, summarizeLevel, type LevelSummary } from '../src/level/levelIndex';
+import {
+  chooseLevel,
+  type LevelSummary,
+  levelNumber,
+  nextLevel,
+  parseLevelIndex,
+  summarizeLevel,
+} from '../src/level/levelIndex';
 import { LEVEL_SOURCES } from '../src/level/levels';
 
 const row = (id: string): LevelSummary => ({ id, name: id, segments: 1, robots: 0, keys: 0, doors: 0 });
@@ -10,8 +17,12 @@ describe('level index', () => {
       const data = build();
       const s = summarizeLevel(id, data);
       expect(s).toEqual({
-        id, name: data.name, segments: data.segments.length, robots: data.robots.length,
-        keys: data.keys.length, doors: data.doors.length,
+        id,
+        name: data.name,
+        segments: data.segments.length,
+        robots: data.robots.length,
+        keys: data.keys.length,
+        doors: data.doors.length,
       });
     }
   });

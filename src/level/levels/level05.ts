@@ -1,6 +1,6 @@
 import { PALETTE } from '../../render/palette';
-import { SIDE } from '../geometry';
 import { GridLayout } from '../GridLayout';
+import { SIDE } from '../geometry';
 import { LevelBuilder } from '../LevelBuilder';
 import type { LevelData } from '../types';
 import { exitTunnel, lights, pickups, reactorChamber, robots } from './parts';

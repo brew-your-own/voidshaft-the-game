@@ -1,8 +1,8 @@
 import { Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
 import { STATIC_LIGHT_TUNING, StaticLights } from '../src/fx/StaticLights';
-import { SIDE } from '../src/level/geometry';
 import { GridLayout } from '../src/level/GridLayout';
+import { SIDE } from '../src/level/geometry';
 import { Level } from '../src/level/Level';
 import { LevelBuilder } from '../src/level/LevelBuilder';
 import { validateLevel } from '../src/level/LevelLoader';
@@ -12,7 +12,10 @@ import type { LightData } from '../src/level/types';
 function grid(rows: string[], opts: { separate?: string[]; warp?: number; upper?: string[] } = {}) {
   const b = new LevelBuilder();
   const g = new GridLayout(b, {
-    size: [8, 6, 8], warp: opts.warp ?? 0, seed: 9, separate: opts.separate,
+    size: [8, 6, 8],
+    warp: opts.warp ?? 0,
+    seed: 9,
+    separate: opts.separate,
     legend: { a: 1, b: 2, k: 3, d: 4, x: 5, '1': 6 },
   });
   g.floor(0, rows);
