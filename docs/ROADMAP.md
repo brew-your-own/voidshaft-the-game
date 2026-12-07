@@ -144,11 +144,30 @@ _Status as of 2026-11-22: milestones 1–13 are done, on `main`. Next: hand play
 - Textures, through `src/render/Materials.ts`.
 - Baked static lighting (see below), if the game runs slowly on high-resolution screens or weak GPUs.
 
+### Ideas to make it more fun
+
+Not planned yet; roughly most fun for the effort first. 1, 2 and 4 build most directly on what exists.
+
+1. **Score and end-of-level rating:** kills, time, damage taken and secrets found, with a combo multiplier for quick kills. Gives each level a reason to be replayed; the end screen already exists.
+2. **Secret rooms:** bent tunnels (`route()`) hidden behind breakable wall panels or unmarked dark side passages, holding missiles or an upgrade.
+3. **New robot behaviours:**
+   - a thief that grabs a pickup or missiles and runs, dropping them when killed;
+   - a wall turret;
+   - a robot that cloaks and only shows when it fires or is hit;
+   - a robot factory that keeps making stingers until it is destroyed.
+4. **A mini-boss guarding the red key:** a big robot with phases, in a bent arena, to break up the run from keys to reactor.
+5. **More weapons:** a spread shot, a charged shot that drains energy, and proximity mines dropped behind the ship (useful in the escape, when robots chase).
+6. **Level hazards:** fuel tanks that explode in a chain, force fields switched off from elsewhere, timed crushers in narrow tunnels.
+7. **A tenser escape:** corridors collapse behind the player (debris, doors sealing), and a second exit for those who find it.
+8. **Campaign upgrades:** carry score between levels and spend it on shield, missile or boost upgrades; one answer to the campaign question above.
+9. **Endless or daily level:** generate `GridLayout` maps from a seed, checked by the solvability analysis in `progression`; a daily seed suits time trials.
+10. **Feel:** hit markers, a kill sound, a short slow-motion as the reactor dies, visible ship damage as the shield drops.
+
 ### Future option: baked static lighting
 
-**Problem.** Three.js lights every pixel of every lit surface with every light in the scene, on every frame. The level's ~11 fixed point lights never move and neither do the walls, so their effect on a wall is the same each frame, yet it is recomputed for every pixel. With the headlight, the reactor glow, the 6 flash lights and the two hemisphere lights, that's about 19 lights per pixel.
+**Problem.** Three.js lights every pixel of every lit surface with every light in the scene, on every frame. The level's ~11 fixed point lights never move and neither do the walls, so their effect on a wall is the same each frame, yet it is recomputed for every pixel. With the ship's two lights (the headlight cone and a dim fill), the reactor glow, the 6 flash lights and the two hemisphere lights, that's about 20 lights per pixel.
 
-**Idea.** When `LevelMesh.ts` builds the walls, compute each fixed light's diffuse contribution at every wall vertex, using the same distance falloff as Three.js. Add it to the vertex colour the walls already carry, then leave those lights out of the scene. Lights per pixel drop from about 19 to 8 (headlight, flashes, reactor, hemisphere lights), roughly halving the lighting cost. Descent did the same: static lighting stored per vertex, only flashes lit dynamically.
+**Idea.** When `LevelMesh.ts` builds the walls, compute each fixed light's diffuse contribution at every wall vertex, using the same distance falloff as Three.js. Add it to the vertex colour the walls already carry, then leave those lights out of the scene. Lights per pixel drop from about 20 to 9 (headlight cone and fill, flashes, reactor, hemisphere lights), roughly halving the lighting cost. Descent did the same: static lighting stored per vertex, only flashes lit dynamically.
 
 **Trade-offs.**
 - Lighting is only computed at each triangle's corners and blended in between. The panels are small, so this should look fine, but a lamp very close to a wall won't make a sharp hotspot.
