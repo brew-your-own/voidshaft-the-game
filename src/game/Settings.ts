@@ -71,6 +71,8 @@ export interface SettingsData {
   screenShake: boolean;
   /** Brightness of the LED strips and dots along the corridor edges and the glowing wall seams, 0 (off) to 1 (default). Lights stay on. */
   wallGlow: number;
+  /** Texture layer and relief on the walls (WALL_TEXTURE_STYLES). */
+  wallTextures: boolean;
   /** Headlight cone brightness, × HEADLIGHT_TUNING.intensity (0 off, 1 default, 1.5 max). */
   headlight: number;
   bindings: Bindings;
@@ -88,6 +90,7 @@ export const DEFAULT_SETTINGS: SettingsData = {
   adaptiveResolution: true,
   screenShake: true,
   wallGlow: 1,
+  wallTextures: true,
   headlight: 1,
   bindings: DEFAULT_BINDINGS,
 };
@@ -141,7 +144,7 @@ export class Settings {
     num('renderScale', 0.5, 1);
     num('wallGlow', 0, 1);
     num('headlight', 0, 1.5);
-    for (const k of ['invertY', 'showTelemetry', 'adaptiveResolution', 'screenShake'] as const) {
+    for (const k of ['invertY', 'showTelemetry', 'adaptiveResolution', 'screenShake', 'wallTextures'] as const) {
       if (typeof p[k] === 'boolean') out[k] = p[k];
     }
     if (p.bindings && typeof p.bindings === 'object') {

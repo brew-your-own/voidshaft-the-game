@@ -11,7 +11,7 @@ _Status as of 2026-11-22: milestones 1–13 are done, on `main`. Next: hand play
 | Stack | Three.js, Vite and TypeScript, with our own physics and collision code (no physics engine) |
 | Scope | Six levels with the full gameplay loop (it started as a one-level vertical slice) |
 | Levels | Connected "cube segments" (eight-vertex deformable boxes), written in TypeScript and exported to JSON |
-| Look | Untextured flat-shaded polygons, a cyberpunk palette, lots of LED strips, bloom. Textures come later, through the material layer in `src/render/Materials.ts` |
+| Look | Flat-shaded polygons, a cyberpunk palette, lots of LED strips, bloom. Walls carry generated normal, roughness, albedo and glow textures (`src/render/WallTextures.ts`) on top of procedural plates |
 | Audio | Synthesised in the browser with WebAudio; no audio files |
 | Workflow | Commit straight to `main`, no feature branches. Commits are signed |
 | Input | Keyboard and mouse only; gamepad support was dropped from the plan |
@@ -141,7 +141,7 @@ _Status as of 2026-11-22: milestones 1–13 are done, on `main`. Next: hand play
 
 - Hand playtesting and tuning (see below), now across six levels: robot counts, pickups and countdowns per level are first guesses.
 - Carrying ships, or a score, from one level to the next, if a run through all six should feel like a campaign.
-- Textures, through `src/render/Materials.ts`.
+- Textures, through `src/render/Materials.ts`. Direction picked: a hybrid that keeps the neon look. Generated tileable normal, roughness, albedo and glow maps (`src/render/WallTextures.ts`, one array layer per style) sit on top of the procedural plates, and the seams, rivets and vents get relief. Variants are compared on `/texturelab.html` (dev server only). The game uses Mix · Neon hammered (`WALL_TEXTURE_STYLES` in `Materials.ts`): circuit traces over hammered metal on walls, tread plate on floors, perforated ceilings, baked once per session (about 0.4 s) with the `WALL_TEXTURE_TUNING` defaults. A Wall textures setting turns it off without a recompile.
 - Baked static lighting (see below), if the game runs slowly on high-resolution screens or weak GPUs.
 
 ### Ideas to make it more fun
@@ -183,7 +183,7 @@ Not planned yet; roughly most fun for the effort first. 1, 2 and 4 build most di
 - **Resuming right after Esc:** browsers refuse to recapture the mouse for about a second after Esc, so a quick click on RESUME can fail and has to be repeated.
 - **Robots can't use doors,** so a closed door shuts them out. This is intended for now.
 - **Performance on real hardware** is unmeasured: the numbers above come from the browser pane at 1024×768. Adaptive resolution assumes a 60 Hz or faster display; on a slower display it would drop to 50%, so turn it off there.
-- **Textures:** not started, as decided.
+- **Textures:** walls only, one style set for every level. Doors, robots and pickups stay untextured. The bake runs on the main thread at the first level load.
 - **New levels unplayed by hand:** they pass the solvability and placement tests and were flown with scripted runs, but nobody has played them through. Light levels were tuned from a few screenshots only.
 - **Grid look:** the grid levels are blockier than `level01`'s hand-extruded tunnels (the shear helps). Each now has one key at the end of a bent off-grid tunnel (a climbing S-bend, a drop shaft, a swerve then a climb) and an exit that climbs, dives or swerves; more such tunnels, and off-grid rooms, would add variety. Bends are dead ends: closing a loop off the grid would need matching faces.
 - **Light pool popping:** in a big level a distant room can lose its lamp when 12 closer lights win the slots; it fades rather than pops, but it may be visible in long sight lines.

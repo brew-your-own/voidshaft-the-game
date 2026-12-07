@@ -1,4 +1,9 @@
-import { Color, type MeshStandardMaterial, type WebGLProgramParametersWithUniforms } from 'three';
+import {
+  Color,
+  type DataArrayTexture,
+  type MeshStandardMaterial,
+  type WebGLProgramParametersWithUniforms,
+} from 'three';
 import { PALETTE } from './palette';
 
 /**
@@ -110,6 +115,7 @@ const MAIN_FRAGMENT = /* glsl */ `
 float wallRough = 1.0;
 vec3 wallEmissive = vec3(0.0);
 vec2 wallUvWidth = fwidth(vWallUv.xy); // outside the branch: derivatives need uniform control flow
+/*TEX_PRE*/
 if (vWallPanel.z > 0.5) {
   vec2 uv = vWallUv.xy;
   vec2 plates = vWallUv.zw;
@@ -127,6 +133,7 @@ if (vWallPanel.z > 0.5) {
   vec2 interior = step(0.5, seamIdx) * step(seamIdx, plates - 0.5);
   vec2 seamD = mix(vec2(1e3), edge, interior);
   float seam = max(wallLine(seamD.x, uWallSeam.x, aa), wallLine(seamD.y, uWallSeam.x, aa));
+  /*TEX_SEAM*/
 
   float h = wallHash(cell + seed * 97.13);
   float h2 = wallHash(cell.yx + seed * 41.71 + 3.1);
@@ -138,6 +145,7 @@ if (vWallPanel.z > 0.5) {
     float rivet = wallLine(length(edge - uWallRivet.z), uWallRivet.y, aa) * fine;
     col = mix(col, col * 2.4 + 0.012, rivet);
     wallRough = mix(wallRough, 0.6, rivet);
+    /*TEX_RIVET*/
   } else if (h > 1.0 - uWallVent.x) {
     float margin = 0.22 * min(sz.x, sz.y);
     vec2 inBox = smoothstep(margin - aa, margin + aa, edge);
@@ -147,6 +155,7 @@ if (vWallPanel.z > 0.5) {
     slot = mix(0.5, slot, 1.0 - smoothstep(uWallVent.y * 0.15, uWallVent.y * 0.4, aa));
     col *= 1.0 - box * (0.35 + 0.55 * slot);
     wallRough = mix(wallRough, 1.3, box);
+    /*TEX_VENT*/
   }
 
   if (vWallPanel.z > 1.5) {
@@ -170,7 +179,125 @@ if (vWallPanel.z > 0.5) {
 
   diffuseColor.rgb = col;
 }
+/*TEX_POST*/
 `;
+
+/**
+ * Texture layer (optional, see WallTextures.ts): tileable normal, roughness,
+ * albedo and glow maps sampled in metres, one array layer per style, picked
+ * per face orientation (walls, floors, ceilings). Each plate gets a random
+ * offset into the tile, so plates don't repeat. Also adds relief to the
+ * procedural seams, rivets and vents (`bump`), through screen-space
+ * derivatives of a height, so no tangents are needed.
+ */
+export const WALL_TEXTURE_TUNING = {
+  /** Metres covered by one texture tile. */
+  scale: 1,
+  /** Strength of the texture normals (0 flat). */
+  normal: 2.35,
+  /** Strength of the texture roughness and albedo variation (0 none, 1 as baked). */
+  roughness: 1,
+  albedo: 1.6,
+  /** Emissive strength of the glow mask (× segment colour). */
+  glow: 1.2,
+  /** Depth of the seam grooves, rivets and vents as relief (0 off, 1 default). */
+  bump: 3,
+};
+
+const TEX_PRELUDE = /* glsl */ `
+uniform sampler2DArray uWallTex;
+uniform sampler2DArray uWallGlowTex;
+uniform vec3 uWallTexLayers; // layer for walls, floors, ceilings
+uniform vec4 uWallTexParams; // tile metres, normal, roughness, albedo
+uniform vec2 uWallTexFx;     // glow, bump
+`;
+
+const TEX_PRE = /* glsl */ `
+float wallH = 0.0;
+vec2 wallTc = vWallUv.xy * vWallPanel.xy / uWallTexParams.x;
+vec2 wallTdx = dFdx(wallTc);
+vec2 wallTdy = dFdy(wallTc);
+vec2 wallNt = vec2(0.0);
+`;
+
+// Heights in metres; faded out with the fine detail so distant seams don't sparkle.
+const TEX_SEAM = /* glsl */ `
+  wallH = -0.012 * uWallTexFx.y * fine * (1.0 - smoothstep(0.0, uWallSeam.x * 1.8, min(seamD.x, seamD.y)));
+`;
+const TEX_RIVET = /* glsl */ `
+    float rr = length(edge - uWallRivet.z) / (uWallRivet.y * 1.3);
+    wallH += 0.008 * uWallTexFx.y * fine * sqrt(max(0.0, 1.0 - rr * rr));
+`;
+const TEX_VENT = /* glsl */ `
+    wallH -= 0.006 * uWallTexFx.y * fine * box * (0.4 + 0.6 * slot);
+`;
+
+const TEX_POST = /* glsl */ `
+{
+  vec3 fn = normalize(cross(dFdx(vViewPosition), dFdy(vViewPosition)));
+  float up = (vec4(fn, 0.0) * viewMatrix).y;
+  float layer = up > 0.6 ? uWallTexLayers.y : (up < -0.6 ? uWallTexLayers.z : uWallTexLayers.x);
+  vec2 cellT = floor(vWallUv.xy);
+  vec2 off = vec2(wallHash(cellT + vWallPanel.w * 31.7), wallHash(cellT.yx + vWallPanel.w * 17.3 + 5.0));
+  vec3 tc = vec3(wallTc + off, layer);
+  vec4 wt = textureGrad(uWallTex, tc, wallTdx, wallTdy);
+  float wg = textureGrad(uWallGlowTex, tc, wallTdx, wallTdy).r;
+  float on = step(0.5, vWallPanel.z);
+  diffuseColor.rgb *= mix(1.0, 0.5 + wt.a, uWallTexParams.w * on);
+  wallRough *= mix(1.0, 0.5 + wt.b, uWallTexParams.z * on);
+  wallEmissive += vWallAccent * (wg * uWallTexFx.x * on);
+  wallNt = (wt.rg * 2.0 - 1.0) * (uWallTexParams.y * on);
+}
+`;
+
+// After normal_fragment_maps: \`normal\` is the flat view-space face normal.
+const TEX_NORMAL = /* glsl */ `
+{
+  vec3 dp1 = dFdx(-vViewPosition);
+  vec3 dp2 = dFdy(-vViewPosition);
+  vec3 r1 = cross(dp2, normal);
+  vec3 r2 = cross(normal, dp1);
+  float det = dot(dp1, r1);
+  // Bump from the procedural height (surface gradient).
+  vec3 grad = sign(det) * (dFdx(wallH) * r1 + dFdy(wallH) * r2);
+  vec3 nb = normalize(abs(det) * normal - grad);
+  // Texture normal in the cotangent frame of the metre coordinates.
+  vec3 T = r1 * wallTdx.x + r2 * wallTdy.x;
+  vec3 B = r1 * wallTdx.y + r2 * wallTdy.y;
+  float invmax = inversesqrt(max(max(dot(T, T), dot(B, B)), 1e-20));
+  float nz = sqrt(max(0.0, 1.0 - dot(wallNt, wallNt)));
+  normal = normalize(T * (invmax * wallNt.x) + B * (invmax * wallNt.y) + nb * nz);
+}
+`;
+
+const TEX_PARAMS = { value: [0, 0, 0, 0] };
+const TEX_FX = { value: [0, 0] };
+let texturesOn = true;
+
+/** Copies WALL_TEXTURE_TUNING into the uniforms shared by every textured wall material. */
+export function syncWallTextureTuning(t = WALL_TEXTURE_TUNING): void {
+  const k = texturesOn ? 1 : 0;
+  TEX_PARAMS.value = [t.scale, t.normal * k, t.roughness * k, t.albedo * k];
+  TEX_FX.value = [t.glow * k, t.bump * k];
+}
+syncWallTextureTuning();
+
+/**
+ * Turns the texture layer and relief of every textured wall material on or
+ * off at runtime. Off zeroes their strengths, so walls look untextured
+ * without a shader recompile.
+ */
+export function setWallTexturesEnabled(on: boolean): void {
+  texturesOn = on;
+  syncWallTextureTuning();
+}
+
+export interface WallTextureOptions {
+  map: DataArrayTexture;
+  glow: DataArrayTexture;
+  /** Layers (style indices) for walls, floors and ceilings. */
+  layers: [number, number, number];
+}
 
 /**
  * Shared by every wall material, so the glowing seams and hazard stripes
@@ -202,11 +329,21 @@ function inject(source: string, chunk: string, code: string, before = false): st
 }
 
 /** Patches the vertex and fragment shaders of a MeshStandardMaterial (exported for tests). */
-export function patchWallShader(shader: { vertexShader: string; fragmentShader: string }): void {
+export function patchWallShader(shader: { vertexShader: string; fragmentShader: string }, textured = false): void {
   shader.vertexShader = inject(shader.vertexShader, 'common', PRELUDE_VERTEX);
   shader.vertexShader = inject(shader.vertexShader, 'begin_vertex', MAIN_VERTEX);
-  shader.fragmentShader = inject(shader.fragmentShader, 'common', PRELUDE_FRAGMENT);
-  shader.fragmentShader = inject(shader.fragmentShader, 'color_fragment', MAIN_FRAGMENT);
+  shader.fragmentShader = inject(shader.fragmentShader, 'common', PRELUDE_FRAGMENT + (textured ? TEX_PRELUDE : ''));
+  let main = MAIN_FRAGMENT;
+  if (textured) {
+    main = main
+      .replace('/*TEX_PRE*/', TEX_PRE)
+      .replace('/*TEX_SEAM*/', TEX_SEAM)
+      .replace('/*TEX_RIVET*/', TEX_RIVET)
+      .replace('/*TEX_VENT*/', TEX_VENT)
+      .replace('/*TEX_POST*/', TEX_POST);
+    shader.fragmentShader = inject(shader.fragmentShader, 'normal_fragment_maps', TEX_NORMAL);
+  }
+  shader.fragmentShader = inject(shader.fragmentShader, 'color_fragment', main);
   shader.fragmentShader = inject(shader.fragmentShader, 'roughnessmap_fragment', 'roughnessFactor *= wallRough;');
   shader.fragmentShader = inject(
     shader.fragmentShader,
@@ -215,15 +352,27 @@ export function patchWallShader(shader: { vertexShader: string; fragmentShader: 
   );
 }
 
-/** Adds the wall detail layer to `material` (no-op when disabled). */
-export function applyWallDetail(material: MeshStandardMaterial): MeshStandardMaterial {
+/**
+ * Adds the wall detail layer to `material` (no-op when disabled), with the
+ * texture layer when `textures` is given.
+ */
+export function applyWallDetail(material: MeshStandardMaterial, textures?: WallTextureOptions): MeshStandardMaterial {
   if (!WALL_DETAIL_TUNING.enabled) return material;
-  const uniforms = uniformsFromTuning();
+  const uniforms: Record<string, { value: unknown }> = uniformsFromTuning();
+  if (textures) {
+    Object.assign(uniforms, {
+      uWallTex: { value: textures.map },
+      uWallGlowTex: { value: textures.glow },
+      uWallTexLayers: { value: [...textures.layers] },
+      uWallTexParams: TEX_PARAMS,
+      uWallTexFx: TEX_FX,
+    });
+  }
   material.userData.wallDetail = uniforms;
   material.onBeforeCompile = (shader: WebGLProgramParametersWithUniforms) => {
     Object.assign(shader.uniforms, uniforms, { uWallGlow: WALL_GLOW });
-    patchWallShader(shader);
+    patchWallShader(shader, !!textures);
   };
-  material.customProgramCacheKey = () => 'wall-detail-1';
+  material.customProgramCacheKey = () => (textures ? 'wall-detail-tex-1' : 'wall-detail-1');
   return material;
 }

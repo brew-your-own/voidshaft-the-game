@@ -42,7 +42,7 @@ import { PortalCuller } from '../render/PortalCuller';
 import { KEY_PALETTE, keyCss, PALETTE } from '../render/palette';
 import { createRenderer, type RenderContext } from '../render/Renderer';
 import { ResolutionGovernor } from '../render/Resolution';
-import { setWallGlow } from '../render/WallDetail';
+import { setWallGlow, setWallTexturesEnabled } from '../render/WallDetail';
 import { EnemyViewer } from '../ui/EnemyViewer';
 import { HUD } from '../ui/HUD';
 import { MapViewer } from '../ui/MapViewer';
@@ -368,6 +368,7 @@ export class Game {
     this.hud.showTelemetry = s.showTelemetry;
     this.cameraShake.enabled = s.screenShake;
     setWallGlow(s.wallGlow);
+    setWallTexturesEnabled(s.wallTextures);
     // Material colour multiplies the HDR vertex colours of every strip and dot.
     this.wallLeds.color.setScalar(s.wallGlow);
     this.wallLeds.visible = s.wallGlow > 0;

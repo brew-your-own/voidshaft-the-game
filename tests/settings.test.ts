@@ -30,6 +30,12 @@ describe('Settings', () => {
     expect(Settings.parse(JSON.stringify({ screenShake: 0 })).screenShake).toBe(true);
   });
 
+  it('wall textures default on and read a stored boolean', () => {
+    expect(DEFAULT_SETTINGS.wallTextures).toBe(true);
+    expect(Settings.parse(JSON.stringify({ wallTextures: false })).wallTextures).toBe(false);
+    expect(Settings.parse(JSON.stringify({ wallTextures: 'no' })).wallTextures).toBe(true);
+  });
+
   it('persists changes and reloads them', () => {
     const store = new MemoryStore();
     const a = new Settings(store);

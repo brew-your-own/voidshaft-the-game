@@ -1,0 +1,191 @@
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: #020206;
+}
+canvas#game {
+  position: fixed;
+  inset: 0;
+  display: block;
+  width: 100vw;
+  height: 100vh;
+  visibility: hidden;
+}
+.focus canvas#game,
+body:has(#lab.focus) canvas#game {
+  visibility: visible;
+}
+#lab {
+  position: fixed;
+  inset: 0;
+  overflow-y: auto;
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  color: #00e5ff;
+  text-shadow: 0 0 6px rgba(0, 229, 255, 0.6);
+}
+#lab.focus {
+  pointer-events: none;
+  overflow: hidden;
+}
+header {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  padding: 12px 10px 4px;
+}
+.title {
+  letter-spacing: 0.3em;
+  font-size: 14px;
+  flex: 1;
+}
+.title small {
+  display: block;
+  letter-spacing: 0.1em;
+  color: #b9c6ff;
+  text-shadow: none;
+  font-size: 11px;
+  margin-top: 4px;
+}
+.level {
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  color: #b9c6ff;
+  text-shadow: none;
+}
+select {
+  font-family: inherit;
+  background: #05050f;
+  color: #00e5ff;
+  border: 1px solid rgba(0, 229, 255, 0.4);
+  padding: 2px 4px;
+}
+.help {
+  font-size: 11px;
+  color: #8a93b8;
+  text-shadow: none;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(4, auto);
+  justify-content: start;
+  gap: 10px;
+  padding: 10px;
+}
+.tile {
+  position: relative;
+  padding: 0;
+  border: 1px solid rgba(0, 229, 255, 0.25);
+  background: #000;
+  cursor: pointer;
+  font-family: inherit;
+  color: inherit;
+}
+.tile:hover {
+  border-color: rgba(0, 229, 255, 0.9);
+}
+.tile canvas {
+  display: block;
+}
+.tile span {
+  position: absolute;
+  left: 8px;
+  top: 6px;
+  font-size: 12px;
+  letter-spacing: 0.15em;
+  text-shadow:
+    0 0 6px rgba(0, 229, 255, 0.8),
+    0 0 2px #000;
+}
+.tile.current span {
+  color: #b9c6ff;
+}
+.focus header,
+.focus .grid {
+  display: none;
+}
+.focus-ui {
+  display: none;
+}
+.focus .focus-ui {
+  display: block;
+}
+.note {
+  position: absolute;
+  left: 50%;
+  bottom: 24px;
+  transform: translateX(-50%);
+  width: min(640px, calc(100% - 360px));
+  padding: 12px 16px;
+  background: rgba(4, 4, 14, 0.85);
+  border: 1px solid rgba(0, 229, 255, 0.4);
+  font-size: 13px;
+  line-height: 1.5;
+}
+.note h2 {
+  margin: 0 0 6px;
+  font-size: 15px;
+  letter-spacing: 0.25em;
+}
+.note p {
+  margin: 0;
+  color: #dfe8ff;
+  text-shadow: none;
+}
+.note .layers {
+  margin-top: 4px;
+  font-size: 11px;
+  color: #ff2bd6;
+  text-shadow: none;
+}
+.note .help {
+  margin-top: 8px;
+}
+.sliders {
+  position: absolute;
+  right: 16px;
+  top: 16px;
+  width: 300px;
+  padding: 10px 12px;
+  background: rgba(4, 4, 14, 0.85);
+  border: 1px solid rgba(0, 229, 255, 0.4);
+  pointer-events: auto;
+  font-size: 11px;
+  text-shadow: none;
+}
+.sliders label {
+  display: grid;
+  grid-template-columns: 1fr 110px 36px;
+  align-items: center;
+  gap: 6px;
+  color: #b9c6ff;
+  margin-bottom: 4px;
+}
+.sliders output {
+  text-align: right;
+  color: #00e5ff;
+}
+.sliders button {
+  margin-top: 6px;
+  font-family: inherit;
+  font-size: 11px;
+  letter-spacing: 0.15em;
+  background: none;
+  color: #00e5ff;
+  border: 1px solid rgba(0, 229, 255, 0.4);
+  padding: 3px 8px;
+  cursor: pointer;
+}
+.leds {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.leds input {
+  width: 110px;
+}
+.leds output {
+  width: 36px;
+  color: #00e5ff;
+}

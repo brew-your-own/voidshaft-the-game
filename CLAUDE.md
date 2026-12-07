@@ -40,6 +40,7 @@ Off-grid tunnels grow from free grid walls with `route()` (`levels/parts.ts`): s
 | `src/render/` | Renderer and bloom (with resolution scaling), `HitFlashPass` (damage vignette and colour fringe), adaptive `ResolutionGovernor`, palette, materials, `WallDetail` (procedural plate seams, rivets, vents, glowing seams and hazard stripes on walls, fed by attributes from `level/wallPanels.ts`), portal culler, `AutomapView`, `NeonEnvironment` (reflection map for robot hulls) |
 | `src/shipyard/`, `shipyard.html` | Dev-only turntable page for robot models and proposals |
 | `src/soundlab/`, `soundlab.html` | Dev-only page to audition sound variants and tune bass and reverb |
+| `src/texturelab/`, `texturelab.html` | Dev-only gallery of wall texture variants (`render/WallTextures.ts`) in a real level, with tuning sliders |
 | `src/ui/` | `HUD` (DOM overlay, end screen with next level / replay), `Menu` (title screen with the level list, launch screen for the next level, pause, settings, controls), `MapViewer` (whole-level map from the title screen), `EnemyViewer` (robot turntable and stats from the title screen) |
 | `src/input/` | Keyboard through the player's bindings, pointer-locked mouse |
 | `tests/` | Vitest suites per area |
@@ -62,7 +63,7 @@ Off-grid tunnels grow from free grid walls with `route()` (`levels/parts.ts`): s
 - **Performance:** the game is limited per pixel (lights and bloom), not by draw calls. New materials get compiled by `Game.warmUp()` only if their object is in the scene at load; otherwise they stall the first frame they appear in.
 - **Tuning:** gameplay numbers live in `*_TUNING` constants next to their code (`SHIP_TUNING`, `WEAPON_TUNING`, `ROBOT_TUNING`, `REACTOR_TUNING`, …).
 - **Robot models:** build from `meshKit` parts, face −Z, stay near the collision radius; `buildRobotMesh` merges them by material, so share material instances. Review new designs on `/shipyard.html`.
-- **Look:** untextured flat shading, a cyberpunk palette (`src/render/palette.ts`), emissive LEDs with `toneMapped: false`.
+- **Look:** flat shading, a cyberpunk palette (`src/render/palette.ts`), emissive LEDs with `toneMapped: false`. Wall textures are generated in code (`render/WallTextures.ts`), never image files; pick the game's set with `WALL_TEXTURE_STYLES` in `render/Materials.ts`.
 
 ## Verifying in the browser
 
