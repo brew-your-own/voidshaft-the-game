@@ -93,6 +93,7 @@ uniform vec4 uWallRivet;  // chance, radius, inset, glow line width fraction
 uniform vec4 uWallVent;   // chance, period, fade start, fade end
 uniform vec4 uWallHazard; // width, period, strength, glow
 uniform vec4 uWallHazardColor; // rgb, albedo
+uniform float uWallGlow;  // brightness of the glowing seams and stripes (0 off, 1 default)
 float wallHash(vec2 p) {
   vec3 p3 = fract(vec3(p.xyx) * 0.1031);
   p3 += dot(p3, p3.yzx + 33.33);
@@ -171,6 +172,17 @@ if (vWallPanel.z > 0.5) {
 }
 `;
 
+/**
+ * Shared by every wall material, so the glowing seams and hazard stripes
+ * can be dimmed at runtime without recompiling shaders.
+ */
+const WALL_GLOW = { value: 1 };
+
+/** Scales the wall surface glow (neon seams, hazard stripe glow): 0 off, 1 default. */
+export function setWallGlow(level: number): void {
+  WALL_GLOW.value = level;
+}
+
 function uniformsFromTuning(t = WALL_DETAIL_TUNING) {
   const hazard = new Color(t.hazardColor);
   return {
@@ -196,7 +208,7 @@ export function patchWallShader(shader: { vertexShader: string; fragmentShader: 
   shader.fragmentShader = inject(shader.fragmentShader, 'common', PRELUDE_FRAGMENT);
   shader.fragmentShader = inject(shader.fragmentShader, 'color_fragment', MAIN_FRAGMENT);
   shader.fragmentShader = inject(shader.fragmentShader, 'roughnessmap_fragment', 'roughnessFactor *= wallRough;');
-  shader.fragmentShader = inject(shader.fragmentShader, 'emissivemap_fragment', 'totalEmissiveRadiance += wallEmissive;');
+  shader.fragmentShader = inject(shader.fragmentShader, 'emissivemap_fragment', 'totalEmissiveRadiance += wallEmissive * uWallGlow;');
 }
 
 /** Adds the wall detail layer to `material` (no-op when disabled). */
@@ -205,7 +217,7 @@ export function applyWallDetail(material: MeshStandardMaterial): MeshStandardMat
   const uniforms = uniformsFromTuning();
   material.userData.wallDetail = uniforms;
   material.onBeforeCompile = (shader: WebGLProgramParametersWithUniforms) => {
-    Object.assign(shader.uniforms, uniforms);
+    Object.assign(shader.uniforms, uniforms, { uWallGlow: WALL_GLOW });
     patchWallShader(shader);
   };
   material.customProgramCacheKey = () => 'wall-detail-1';

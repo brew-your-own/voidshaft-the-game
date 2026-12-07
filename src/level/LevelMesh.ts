@@ -1,4 +1,4 @@
-import { Color, Group, Mesh, Vector3 } from 'three';
+import { Color, Group, Mesh, type MeshBasicMaterial, Vector3 } from 'three';
 import { GeometrySink, mulberry32 } from '../render/GeometrySink';
 import { createLedMaterial, createWallMaterial } from '../render/Materials';
 import { ledGlow, PALETTE } from '../render/palette';
@@ -19,6 +19,8 @@ export interface LevelMeshes {
   root: Group;
   /** One group per segment (walls + LEDs), toggled by portal culling. */
   segments: Group[];
+  /** Shared by every segment's LED strips and dots; hide it to turn them all off. */
+  ledMaterial: MeshBasicMaterial;
 }
 
 /** Builds the render meshes for all walls: bevelled panels plus LED strips. */
@@ -51,7 +53,7 @@ export function buildLevelMesh(level: Level): LevelMeshes {
     root.add(group);
     return group;
   });
-  return { root, segments };
+  return { root, segments, ledMaterial };
 }
 
 interface WallContext {

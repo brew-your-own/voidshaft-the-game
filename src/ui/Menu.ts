@@ -35,6 +35,8 @@ const SLIDERS: Slider[] = [
   { key: 'mouseSensitivity', label: 'Mouse sensitivity', min: 0.2, max: 4, step: 0.05, format: (v) => `${v.toFixed(2)}×` },
   { key: 'fov', label: 'Field of view', min: 60, max: 110, step: 1, format: (v) => `${v}°` },
   { key: 'renderScale', label: 'Resolution', min: 0.5, max: 1, step: 0.05, format: pct },
+  { key: 'wallGlow', label: 'Wall LEDs', min: 0, max: 1, step: 0.05, format: (v) => (v === 0 ? 'Off' : pct(v)) },
+  { key: 'headlight', label: 'Headlight', min: 0, max: 1.5, step: 0.05, format: (v) => (v === 0 ? 'Off' : pct(v)) },
   { key: 'masterVolume', label: 'Master volume', min: 0, max: 1, step: 0.05, format: pct },
   { key: 'sfxVolume', label: 'Effects volume', min: 0, max: 1, step: 0.05, format: pct },
   { key: 'musicVolume', label: 'Music volume', min: 0, max: 1, step: 0.05, format: pct },

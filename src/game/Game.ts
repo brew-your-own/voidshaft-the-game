@@ -1,4 +1,4 @@
-import { Color, FogExp2, Group, HemisphereLight, PerspectiveCamera, PointLight, Quaternion, Scene, Vector3 } from 'three';
+import { Color, FogExp2, Group, HemisphereLight, type MeshBasicMaterial, PerspectiveCamera, PointLight, Quaternion, Scene, SpotLight, Vector3 } from 'three';
 import { AudioEngine } from '../audio/Audio';
 import { PlayerWeapons } from '../combat/PlayerWeapons';
 import { ProjectileRenderer } from '../combat/ProjectileRenderer';
@@ -30,6 +30,7 @@ import { PortalCuller } from '../render/PortalCuller';
 import { createNeonEnvironment } from '../render/NeonEnvironment';
 import { createRenderer, type RenderContext } from '../render/Renderer';
 import { ResolutionGovernor } from '../render/Resolution';
+import { setWallGlow } from '../render/WallDetail';
 import { HUD } from '../ui/HUD';
 import { EnemyViewer } from '../ui/EnemyViewer';
 import { MapViewer } from '../ui/MapViewer';
@@ -43,6 +44,19 @@ const STEP = 1 / SIM_HZ;
 const MAX_FRAME = 0.1;
 /** Converts authored light intensities to scene units. */
 const LIGHT_SCALE = 0.15;
+/** Ship lights: a forward spot cone plus a dim point fill around the ship. */
+export const HEADLIGHT_TUNING = {
+  color: 0xdfeaff,
+  /** Spot cone: intensity, reach (m), half-angle (rad), soft edge fraction, falloff. */
+  intensity: 120,
+  distance: 60,
+  angle: 0.55,
+  penumbra: 0.6,
+  decay: 1,
+  /** Point fill so walls beside and behind the ship don't go black. */
+  fillIntensity: 0.7,
+  fillDistance: 18,
+};
 const RESPAWN_DELAY = 2.5;
 /** Delay before the end screen, so the final explosion can play. */
 const END_DELAY = 2.2;
@@ -67,6 +81,8 @@ export class Game {
   private readonly ship: Ship;
   private readonly player: Player;
   private readonly segmentMeshes: Group[];
+  private readonly wallLeds: MeshBasicMaterial;
+  private readonly headlight: SpotLight;
   private readonly doors: Door[];
   private readonly pickups: Pickup[];
   private readonly targets: Target[];
@@ -158,6 +174,7 @@ export class Game {
     const meshes = buildLevelMesh(this.level);
     this.scene.add(meshes.root);
     this.segmentMeshes = meshes.segments;
+    this.wallLeds = meshes.ledMaterial;
     this.staticLights = new StaticLights(levelData.lights, LIGHT_SCALE);
     this.scene.add(this.staticLights.object);
 
@@ -204,9 +221,16 @@ export class Game {
     this.effects.shockwaves.viewer = this.camera.position;
     this.effects.onExplosion = (p, size) => this.cameraShake.add(explosionTrauma(size, p.distanceTo(this.ship.position)));
 
-    // Ship headlight rides with the camera.
-    const headlight = new PointLight(0xcfe3ff, 1.6, 22, 1.0);
-    this.camera.add(headlight);
+    // Ship lights ride with the camera: a spot cone forward (the camera
+    // looks down −Z, so the target sits ahead on that axis) plus a dim fill.
+    const h = HEADLIGHT_TUNING;
+    // Its brightness comes from settings; at 0 it stays in the scene so the light count never changes.
+    const headlight = new SpotLight(h.color, h.intensity, h.distance, h.angle, h.penumbra, h.decay);
+    headlight.position.set(0, -0.15, 0);
+    headlight.target.position.set(0, -0.15, -1);
+    this.camera.add(headlight, headlight.target);
+    this.headlight = headlight;
+    this.camera.add(new PointLight(0xcfe3ff, h.fillIntensity, h.fillDistance, 1.0));
     this.scene.add(this.camera);
     this.syncCamera(1);
     // Two long steps: pick the lights near the start, then fade them fully in.
@@ -307,6 +331,11 @@ export class Game {
     this.audio.setVolumes(s.masterVolume, s.sfxVolume, s.musicVolume);
     this.hud.showTelemetry = s.showTelemetry;
     this.cameraShake.enabled = s.screenShake;
+    setWallGlow(s.wallGlow);
+    // Material colour multiplies the HDR vertex colours of every strip and dot.
+    this.wallLeds.color.setScalar(s.wallGlow);
+    this.wallLeds.visible = s.wallGlow > 0;
+    this.headlight.intensity = HEADLIGHT_TUNING.intensity * s.headlight;
   }
 
   /** Mouse captured → fly; released mid-mission → pause menu. */

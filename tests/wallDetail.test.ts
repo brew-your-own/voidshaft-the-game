@@ -166,7 +166,7 @@ describe('wall shader patch', () => {
     expect(shader.vertexShader).toContain('attribute vec4 wallUv;');
     expect(shader.vertexShader).toContain('vWallPanel = wallPanel;');
     expect(shader.fragmentShader).toContain('roughnessFactor *= wallRough;');
-    expect(shader.fragmentShader).toContain('totalEmissiveRadiance += wallEmissive;');
+    expect(shader.fragmentShader).toContain('totalEmissiveRadiance += wallEmissive * uWallGlow;');
     // The detail block runs after the vertex colour is applied.
     const frag = shader.fragmentShader;
     expect(frag.indexOf('float wallRough')).toBeGreaterThan(frag.indexOf('#include <color_fragment>'));

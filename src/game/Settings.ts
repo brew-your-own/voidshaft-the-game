@@ -57,6 +57,10 @@ export interface SettingsData {
   adaptiveResolution: boolean;
   /** Camera shake from explosions, hits and rumble. */
   screenShake: boolean;
+  /** Brightness of the LED strips and dots along the corridor edges and the glowing wall seams, 0 (off) to 1 (default). Lights stay on. */
+  wallGlow: number;
+  /** Headlight cone brightness, × HEADLIGHT_TUNING.intensity (0 off, 1 default, 1.5 max). */
+  headlight: number;
   bindings: Bindings;
 }
 
@@ -71,6 +75,8 @@ export const DEFAULT_SETTINGS: SettingsData = {
   renderScale: 1,
   adaptiveResolution: true,
   screenShake: true,
+  wallGlow: 1,
+  headlight: 1,
   bindings: DEFAULT_BINDINGS,
 };
 
@@ -121,6 +127,8 @@ export class Settings {
     num('sfxVolume', 0, 1);
     num('musicVolume', 0, 1);
     num('renderScale', 0.5, 1);
+    num('wallGlow', 0, 1);
+    num('headlight', 0, 1.5);
     for (const k of ['invertY', 'showTelemetry', 'adaptiveResolution', 'screenShake'] as const) {
       if (typeof p[k] === 'boolean') out[k] = p[k];
     }
