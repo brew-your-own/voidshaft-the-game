@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { PerspectiveCamera, Vector3 } from 'three';
+import { type Mesh, PerspectiveCamera, Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
 import { DOOR_TUNING, Door } from '../src/entities/Door';
 import { SIDE } from '../src/level/geometry';
@@ -9,6 +9,7 @@ import { validateLevel } from '../src/level/LevelLoader';
 import { LEVEL_SOURCES } from '../src/level/levels';
 import { collideSphere } from '../src/physics/Collision';
 import { PortalCuller } from '../src/render/PortalCuller';
+import { WALL_KIND } from '../src/render/WallDetail';
 
 /** Three boxes in a row along +z with a door between the first two. */
 function corridor(key: 'red' | null = null) {
@@ -99,6 +100,26 @@ describe('Door', () => {
     run(door, 1, new Vector3(0, 0, 0));
     run(door, DOOR_TUNING.holdTime * 3, inDoorway);
     expect(level.doors[0].openAmount).toBe(1);
+  });
+
+  it('textures the leaves in leaf-local metres, so the texture slides with them', () => {
+    const { level } = corridor();
+    const door = new Door(level.doors[0]);
+    const leafUv = () => {
+      const g = (door.object.children[0] as Mesh).geometry;
+      const panel = g.getAttribute('wallPanel');
+      for (let i = 0; i < panel.count; i++) expect(panel.getZ(i)).toBe(WALL_KIND.BARE);
+      const uv = g.getAttribute('wallUv');
+      let maxX = -Infinity;
+      for (let i = 0; i < uv.count; i++) maxX = Math.max(maxX, uv.getX(i));
+      return maxX;
+    };
+    // Closed: each 2 m leaf shows from its meeting edge (x = 0) to 2 m.
+    expect(leafUv()).toBeCloseTo(2, 1);
+    // Half open: the half still out of the frame is the part next to the meeting edge.
+    run(door, DOOR_TUNING.openTime / 2, new Vector3(0, 0, 0));
+    const open = level.doors[0].openAmount;
+    expect(leafUv()).toBeCloseTo(2 * (1 - open), 1);
   });
 
   it('stays shut and reports locked without the key', () => {

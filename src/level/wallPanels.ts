@@ -43,6 +43,13 @@ export interface PanelDetail {
   accent: Color;
 }
 
+export interface BareDetail {
+  /** Random value in [0, 1) that offsets the texture. */
+  seed: number;
+  /** Colour of glowing texture lines. */
+  accent: Color;
+}
+
 /** Corner positions in plate units, in quad order. */
 const CORNER_UV: readonly (readonly [number, number])[] = [
   [0, 0],
@@ -66,8 +73,41 @@ export class WallSink extends GeometrySink {
   }
 
   detailQuad(q: readonly Vector3[], color: Color, inside: Vector3, detail: PanelDetail | null): void {
-    this.corners(q, 0, 1, 2, color, inside, detail);
-    this.corners(q, 0, 2, 3, color, inside, detail);
+    const push = (k: number) => {
+      if (!detail) {
+        this.uv.push(0, 0, 0, 0);
+        this.panel.push(0, 0, WALL_KIND.NONE, 0);
+        this.accent.push(0, 0, 0);
+        return;
+      }
+      const [nu, nv] = detail.plates.count;
+      this.uv.push(CORNER_UV[k][0] * nu, CORNER_UV[k][1] * nv, nu, nv);
+      this.panel.push(detail.plates.size[0], detail.plates.size[1], detail.kind, detail.seed);
+      this.accent.push(detail.accent.r, detail.accent.g, detail.accent.b);
+    };
+    this.corners(q, 0, 1, 2, color, inside, push);
+    this.corners(q, 0, 2, 3, color, inside, push);
+  }
+
+  /**
+   * Quad (or triangle, with three points) with the texture layer only
+   * (WALL_KIND.BARE): `uv` gives each corner's surface position in metres,
+   * so the texture can follow moving parts such as door leaves.
+   */
+  bareFace(
+    q: readonly Vector3[],
+    uv: readonly (readonly [number, number])[],
+    color: Color,
+    inside: Vector3,
+    bare: BareDetail,
+  ): void {
+    const push = (k: number) => {
+      this.uv.push(uv[k][0], uv[k][1], 1, 1);
+      this.panel.push(1, 1, WALL_KIND.BARE, bare.seed);
+      this.accent.push(bare.accent.r, bare.accent.g, bare.accent.b);
+    };
+    this.corners(q, 0, 1, 2, color, inside, push);
+    if (q.length === 4) this.corners(q, 0, 2, 3, color, inside, push);
   }
 
   private corners(
@@ -77,21 +117,10 @@ export class WallSink extends GeometrySink {
     c: number,
     color: Color,
     inside: Vector3,
-    detail: PanelDetail | null,
+    push: (k: number) => void,
   ): void {
     const order = this.tri(q[a], q[b], q[c], color, inside) ? [a, c, b] : [a, b, c];
-    for (const k of order) {
-      if (!detail) {
-        this.uv.push(0, 0, 0, 0);
-        this.panel.push(0, 0, WALL_KIND.NONE, 0);
-        this.accent.push(0, 0, 0);
-        continue;
-      }
-      const [nu, nv] = detail.plates.count;
-      this.uv.push(CORNER_UV[k][0] * nu, CORNER_UV[k][1] * nv, nu, nv);
-      this.panel.push(detail.plates.size[0], detail.plates.size[1], detail.kind, detail.seed);
-      this.accent.push(detail.accent.r, detail.accent.g, detail.accent.b);
-    }
+    for (const k of order) push(k);
   }
 
   override toGeometry(withNormals: boolean): BufferGeometry {

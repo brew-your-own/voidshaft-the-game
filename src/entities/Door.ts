@@ -2,6 +2,7 @@ import { Color, Group, Mesh, type MeshBasicMaterial, Vector3 } from 'three';
 import { bilerp } from '../level/geometry';
 import type { DoorState } from '../level/Level';
 import type { KeyColor } from '../level/types';
+import { type BareDetail, WallSink } from '../level/wallPanels';
 import { distanceToTris } from '../physics/Collision';
 import { GeometrySink, mulberry32 } from '../render/GeometrySink';
 import { createDoorMaterial, createLedMaterial } from '../render/Materials';
@@ -102,6 +103,8 @@ export class Door {
   private readonly ledMaterial: MeshBasicMaterial;
   private flash = 0;
   private clock = 0;
+  /** Texture offset and glow colour of the leaves' texture layer. */
+  private readonly bare: BareDetail;
 
   constructor(readonly state: DoorState) {
     this.accent = new Color(state.key ? KEY_PALETTE[state.key] : PALETTE.cyan);
@@ -111,6 +114,7 @@ export class Door {
     );
     this.body = new Color(PALETTE.wall).multiplyScalar(0.8).lerp(this.accent, 0.05);
     this.dark = new Color(PALETTE.wall).multiplyScalar(0.35);
+    this.bare = { seed: hash3(state.index, 3, 5), accent: this.accent };
     this.wallMesh = new Mesh(undefined, createDoorMaterial());
     this.ledMaterial = createLedMaterial();
     this.ledMesh = new Mesh(undefined, this.ledMaterial);
@@ -199,8 +203,10 @@ export class Door {
     const R = Math.min(L.emblemRadius, lenV * 0.17, leafW * 0.4);
     const depth = Math.min(L.toothDepth, leafW * 0.12);
     const profile = toothProfile(lenV, depth, L.toothPitch, yc - R - 0.12, yc + R + 0.12);
-    const walls = new GeometrySink();
+    // Leaf faces carry leaf-local metres as texture coordinates, so the texture slides with the leaf.
+    const walls = new WallSink();
     const leds = new GeometrySink();
+    const bare = this.bare;
     const glow = this.accent.clone().multiplyScalar(L.glow);
     const hot = this.accent
       .clone()
@@ -217,10 +223,13 @@ export class Door {
         const inside = s.center.clone().addScaledVector(s.normal, face * 100);
         const at = (x: number, y: number, lift: number) =>
           bilerp(q, toU(Math.min(x, xMax)), y / lenV).addScaledVector(s.normal, face * (half + lift));
+        // Positions past the frame are clamped to it; texture coordinates must follow.
+        const clampUv = ([x, y]: readonly [number, number]): [number, number] => [Math.min(x, xMax), y];
         const quad: QuadFn = Object.assign(
           (sink: GeometrySink, pts: [number, number][], lift: number, color: Color) => {
-            const [a, b, c, d] = pts.map(([x, y]) => at(x, y, lift));
-            sink.quad(a, b, c, d, color, inside);
+            const corners = pts.map(([x, y]) => at(x, y, lift));
+            if (sink instanceof WallSink) sink.bareFace(corners, pts.map(clampUv), color, inside, bare);
+            else sink.quad(corners[0], corners[1], corners[2], corners[3], color, inside);
           },
           {
             mixed: (
@@ -232,14 +241,9 @@ export class Door {
               lift: number,
               color: Color,
             ) => {
-              sink.quad(
-                at(a[0], a[1], 0),
-                at(b[0], b[1], 0),
-                at(c[0], c[1], lift),
-                at(d[0], d[1], lift),
-                color,
-                inside,
-              );
+              const corners = [at(a[0], a[1], 0), at(b[0], b[1], 0), at(c[0], c[1], lift), at(d[0], d[1], lift)];
+              if (sink instanceof WallSink) sink.bareFace(corners, [a, b, c, d].map(clampUv), color, inside, bare);
+              else sink.quad(corners[0], corners[1], corners[2], corners[3], color, inside);
             },
           },
         );
@@ -319,16 +323,33 @@ export class Door {
               a1 = ang(k + 1);
             const [ox0, oy0] = pt(R, a0),
               [ox1, oy1] = pt(R, a1);
-            walls.tri(centre, at(ox0, oy0, hubLift), at(ox1, oy1, hubLift), this.dark, inside);
+            walls.bareFace(
+              [centre, at(ox0, oy0, hubLift), at(ox1, oy1, hubLift)],
+              [
+                [0, yc],
+                [ox0, oy0],
+                [ox1, oy1],
+              ],
+              this.dark,
+              inside,
+              bare,
+            );
             // Rim of the hub, facing outwards from the emblem centre.
             p.copy(at(ox0 + ox1, oy0 + oy1 - yc, 0));
-            walls.quad(
-              at(ox0, oy0, 0),
-              at(ox1, oy1, 0),
-              at(ox1, oy1, hubLift),
-              at(ox0, oy0, hubLift),
+            // Rim texture: across the rim (x) and around the hub (arc length, y).
+            const s0 = R * (k / RING_SEGMENTS) * Math.PI,
+              s1 = R * ((k + 1) / RING_SEGMENTS) * Math.PI;
+            walls.bareFace(
+              [at(ox0, oy0, 0), at(ox1, oy1, 0), at(ox1, oy1, hubLift), at(ox0, oy0, hubLift)],
+              [
+                [0, s0],
+                [0, s1],
+                [hubLift, s1],
+                [hubLift, s0],
+              ],
               this.shades[1],
               p,
+              bare,
             );
             quad(leds, [pt(ringIn, a0), pt(ringOut, a0), pt(ringOut, a1), pt(ringIn, a1)], hubLift + 0.01, glow);
             quad(leds, [pt(ringIn2, a0), pt(ringOut2, a0), pt(ringOut2, a1), pt(ringIn2, a1)], hubLift + 0.01, hot);
@@ -358,7 +379,18 @@ export class Door {
         const edge = (x: number, y: number, side: number) =>
           bilerp(q, toU(x), y / lenV).addScaledVector(s.normal, side * half);
         const gap = bilerp(q, toU(Math.min(e0, e1) - 1), (y0 + y1) / 2 / lenV);
-        walls.quad(edge(e0, y0, 1), edge(e1, y1, 1), edge(e1, y1, -1), edge(e0, y0, -1), this.shades[0], gap);
+        walls.bareFace(
+          [edge(e0, y0, 1), edge(e1, y1, 1), edge(e1, y1, -1), edge(e0, y0, -1)],
+          [
+            [half, y0],
+            [half, y1],
+            [-half, y1],
+            [-half, y0],
+          ],
+          this.shades[0],
+          gap,
+          bare,
+        );
       }
     }
 

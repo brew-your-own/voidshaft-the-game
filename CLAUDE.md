@@ -63,7 +63,7 @@ Off-grid tunnels grow from free grid walls with `route()` (`levels/parts.ts`): s
 - **Performance:** the game is limited per pixel (lights and bloom), not by draw calls. New materials get compiled by `Game.warmUp()` only if their object is in the scene at load; otherwise they stall the first frame they appear in.
 - **Tuning:** gameplay numbers live in `*_TUNING` constants next to their code (`SHIP_TUNING`, `WEAPON_TUNING`, `ROBOT_TUNING`, `REACTOR_TUNING`, …).
 - **Robot models:** build from `meshKit` parts, face −Z, stay near the collision radius; `buildRobotMesh` merges them by material, so share material instances. Review new designs on `/shipyard.html`.
-- **Look:** flat shading, a cyberpunk palette (`src/render/palette.ts`), emissive LEDs with `toneMapped: false`. Wall textures are generated in code (`render/WallTextures.ts`), never image files; pick the game's set with `WALL_TEXTURE_STYLES` in `render/Materials.ts`.
+- **Look:** flat shading, a cyberpunk palette (`src/render/palette.ts`), emissive LEDs with `toneMapped: false`. Wall textures are generated in code (`render/WallTextures.ts`), never image files; pick the game's set with `WALL_TEXTURE_STYLES` and `DOOR_TEXTURE_STYLE` in `render/Materials.ts`. Moving geometry (doors) uses `WallSink.bareFace` with its own surface coordinates in metres.
 
 ## Verifying in the browser
 

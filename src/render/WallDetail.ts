@@ -71,6 +71,8 @@ export const WALL_KIND = {
   PLATE: 1,
   /** Hazard band along the panel edge u=0, u=max, v=0, v=max: HAZARD + 0..3. */
   HAZARD: 2,
+  /** Texture layer only, no plates (doors); wallUv holds metres, plate size 1. */
+  BARE: 6,
 } as const;
 
 const PRELUDE_VERTEX = /* glsl */ `
@@ -116,7 +118,7 @@ float wallRough = 1.0;
 vec3 wallEmissive = vec3(0.0);
 vec2 wallUvWidth = fwidth(vWallUv.xy); // outside the branch: derivatives need uniform control flow
 /*TEX_PRE*/
-if (vWallPanel.z > 0.5) {
+if (vWallPanel.z > 0.5 && vWallPanel.z < 5.5) {
   vec2 uv = vWallUv.xy;
   vec2 plates = vWallUv.zw;
   vec2 sz = vWallPanel.xy;
@@ -237,7 +239,7 @@ const TEX_POST = /* glsl */ `
   vec3 fn = normalize(cross(dFdx(vViewPosition), dFdy(vViewPosition)));
   float up = (vec4(fn, 0.0) * viewMatrix).y;
   float layer = up > 0.6 ? uWallTexLayers.y : (up < -0.6 ? uWallTexLayers.z : uWallTexLayers.x);
-  vec2 cellT = floor(vWallUv.xy);
+  vec2 cellT = vWallPanel.z > 5.5 ? vec2(0.0) : floor(vWallUv.xy); // bare faces: one continuous tile
   vec2 off = vec2(wallHash(cellT + vWallPanel.w * 31.7), wallHash(cellT.yx + vWallPanel.w * 17.3 + 5.0));
   vec3 tc = vec3(wallTc + off, layer);
   vec4 wt = textureGrad(uWallTex, tc, wallTdx, wallTdy);

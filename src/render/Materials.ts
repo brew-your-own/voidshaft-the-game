@@ -7,6 +7,10 @@ import { bakeWallTextures, styleLayer, WALL_STYLES, type WallTextureSet } from '
  * WALL_STYLES; compare them on /texturelab.html). Only these are baked.
  */
 export const WALL_TEXTURE_STYLES: readonly [string, string, string] = ['hammered-circuit', 'tread', 'perforated'];
+/** Texture style of the door leaves. */
+export const DOOR_TEXTURE_STYLE = 'hammered';
+/** Array layer of DOOR_TEXTURE_STYLE, baked after the wall styles. */
+const DOOR_LAYER = 3;
 /** Texels per side of a texture tile. */
 const WALL_TEXTURE_SIZE = 512;
 
@@ -15,7 +19,7 @@ let wallTextures: WallTextureSet | null = null;
 function gameWallTextures(): WallTextureSet {
   wallTextures ??= bakeWallTextures(
     WALL_TEXTURE_SIZE,
-    WALL_TEXTURE_STYLES.map((id) => WALL_STYLES[styleLayer(id)]),
+    [...WALL_TEXTURE_STYLES, DOOR_TEXTURE_STYLE].map((id) => WALL_STYLES[styleLayer(id)]),
   );
   return wallTextures;
 }
@@ -48,13 +52,21 @@ export function createUntexturedWallMaterial(): MeshStandardMaterial {
   return applyWallDetail(wallBase());
 }
 
+/**
+ * Door leaves: vertex colours plus the DOOR_TEXTURE_STYLE layer, on faces
+ * written with WallSink.bareFace (no plate detail: doors model their own).
+ */
 export function createDoorMaterial(): MeshStandardMaterial {
-  return new MeshStandardMaterial({
-    vertexColors: true,
-    flatShading: true,
-    roughness: 0.4,
-    metalness: 0.6,
-  });
+  const t = gameWallTextures();
+  return applyWallDetail(
+    new MeshStandardMaterial({
+      vertexColors: true,
+      flatShading: true,
+      roughness: 0.4,
+      metalness: 0.6,
+    }),
+    { map: t.map, glow: t.glow, layers: [DOOR_LAYER, DOOR_LAYER, DOOR_LAYER] },
+  );
 }
 
 /** Unlit HDR material for LEDs; vertex colours > 1 feed the bloom pass. */
