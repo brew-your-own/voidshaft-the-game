@@ -3,7 +3,7 @@ import { GridLayout } from '../GridLayout';
 import { SIDE } from '../geometry';
 import { LevelBuilder } from '../LevelBuilder';
 import type { LevelData } from '../types';
-import { exitTunnel, lights, pickups, reactorChamber, robots } from './parts';
+import { exitTunnel, lights, pickups, reactorChamber, robots, route } from './parts';
 
 const { violet, magenta, rose, cyan, red } = PALETTE;
 
@@ -43,7 +43,7 @@ export function buildLevel05(): LevelData {
     '.ss............',
   ]);
   g.floor(1, [
-    '.....G.........',
+    '...............',
     '.....eehhhh....',
     '.......hhhh....',
     '.......hhhh....',
@@ -64,10 +64,20 @@ export function buildLevel05(): LevelData {
   g.door('2', 'r', 'gold');
   g.door('3', 'r', 'red');
   b.key(g.one('B'), 'blue');
-  b.key(g.one('G'), 'gold');
+  // Gold key: up through the loft ceiling, bending north into a belfry.
+  const goldShaft = route(b, g.at(5, 1, 1), SIDE.TOP, [
+    { length: 3, scale: 0.65 },
+    { length: 5 },
+    { towards: [0, 0, -1], degrees: 90, steps: 3, length: 5 },
+    { length: 6, scale: 1.4 },
+  ]);
+  const belfry = goldShaft.at(-1)!;
+  b.key(belfry, 'gold');
+  b.addLight(belfry, magenta, 16, 20);
+  b.robot(goldShaft[3], 'stinger');
   b.key(g.one('R'), 'red');
   reactorChamber(b, g.one('3'), SIDE.BACK, red, 70);
-  exitTunnel(b, g.one('x'), SIDE.RIGHT);
+  exitTunnel(b, g.one('x'), SIDE.RIGHT, { towards: [0, -1, 0], degrees: 45 });
 
   lights(b, g, [
     [violet, 2, 11, 0, 50], [violet, 5, 10], [violet, 8, 7], [violet, 3, 8], [magenta, 1, 8],

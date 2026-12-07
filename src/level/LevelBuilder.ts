@@ -1,4 +1,4 @@
-import { Vector3 } from 'three';
+import { Quaternion, Vector3 } from 'three';
 import { BOX_SIGNS, OPPOSITE, partnerVertex, SIDE_VERTS } from './geometry';
 import type {
   DoorData,
@@ -31,6 +31,24 @@ export interface ExtrudeOptions {
   /** Extra world-space offset applied to the new face (ramps, bends). */
   shift?: Vec3;
   /** Accent colour; defaults to the parent's. */
+  color?: number;
+  /**
+   * Rotates the new face about `axis` through its centre, and pushes it
+   * along the bisector of the old and new normals. Keeps faces flat only
+   * when `axis` is parallel to an edge of the face and `scale` is 1: use
+   * `curve()`, which picks the axis.
+   */
+  turn?: { axis: Vec3; degrees: number };
+}
+
+export interface CurveOptions {
+  /** World direction the tunnel turns towards (e.g. [0, 1, 0] to climb). */
+  towards: Vec3;
+  /** Total turn, spread evenly over the steps. */
+  degrees: number;
+  steps: number;
+  /** Length of each step along its centre line. */
+  length: number;
   color?: number;
 }
 
@@ -70,6 +88,13 @@ export class LevelBuilder {
     const normal = this.outwardNormal(seg, quad, faceCenter);
     const scale = opts.scale ?? 1;
     const shift = new Vector3(...(opts.shift ?? [0, 0, 0]));
+    const rot = new Quaternion();
+    const push = normal.clone();
+    if (opts.turn) {
+      const axis = new Vector3(...opts.turn.axis).normalize();
+      rot.setFromAxisAngle(axis, (opts.turn.degrees * Math.PI) / 180);
+      push.add(normal.clone().applyQuaternion(rot)).normalize();
+    }
 
     const verts = new Array<number>(8);
     for (const lv of sideVerts) {
@@ -78,9 +103,10 @@ export class LevelBuilder {
       const p = this.vertices[shared]
         .clone()
         .sub(faceCenter)
+        .applyQuaternion(rot)
         .multiplyScalar(scale)
         .add(faceCenter)
-        .addScaledVector(normal, opts.length)
+        .addScaledVector(push, opts.length)
         .add(shift);
       verts[lv] = this.addVertex(p);
     }
@@ -93,6 +119,33 @@ export class LevelBuilder {
   /** Chain several extrusions along the same side. Returns the last segment. */
   tunnel(seg: number, side: number, steps: ExtrudeOptions[]): number {
     return steps.reduce((s, opts) => this.extrude(s, side, opts), seg);
+  }
+
+  /**
+   * A bending tunnel: `steps` extrusions along `side`, each turning by an
+   * equal share of `degrees` towards `towards`. The turn axis is the face
+   * edge most perpendicular to `towards`, so every face stays flat even on
+   * a sheared grid. Returns the new segments, first to last.
+   */
+  curve(seg: number, side: number, opts: CurveOptions): number[] {
+    const quad = SIDE_VERTS[side].map((lv) => this.vertices[this.segments[seg].verts[lv]]);
+    const faceCenter = quad.reduce((acc, v) => acc.add(v), new Vector3()).multiplyScalar(0.25);
+    const normal = this.outwardNormal(seg, quad, faceCenter);
+    const towards = new Vector3(...opts.towards).normalize();
+    const edges = [new Vector3().subVectors(quad[1], quad[0]), new Vector3().subVectors(quad[3], quad[0])].map((e) =>
+      e.normalize(),
+    );
+    const axis = Math.abs(edges[0].dot(towards)) < Math.abs(edges[1].dot(towards)) ? edges[0] : edges[1];
+    // A positive rotation about `axis` swings the normal towards axis × normal.
+    if (new Vector3().crossVectors(axis, normal).dot(towards) < 0) axis.negate();
+    const turn = { axis: axis.toArray() as Vec3, degrees: opts.degrees / opts.steps };
+    const out: number[] = [];
+    let s = seg;
+    for (let i = 0; i < opts.steps; i++) {
+      s = this.extrude(s, side, { length: opts.length, turn, color: opts.color });
+      out.push(s);
+    }
+    return out;
   }
 
   addLight(seg: number, color: number, intensity = 40, distance = 30, offset: Vec3 = [0, 0, 0]): void {

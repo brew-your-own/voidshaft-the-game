@@ -3,7 +3,7 @@ import { GridLayout } from '../GridLayout';
 import { SIDE } from '../geometry';
 import { LevelBuilder } from '../LevelBuilder';
 import type { LevelData } from '../types';
-import { exitTunnel, lights, pickups, reactorChamber, robots } from './parts';
+import { exitTunnel, lights, pickups, reactorChamber, robots, route } from './parts';
 
 const { cyan, ice, teal, blue, violet, magenta } = PALETTE;
 
@@ -53,7 +53,7 @@ export function buildLevel03(): LevelData {
   g.floor(2, [
     '.............',
     '.............',
-    '......Ghhu...',
+    '.......hhu...',
   ]);
   g.build();
   b.theme({ fog: 0x021014, ambient: 0x2a4455 });
@@ -62,10 +62,20 @@ export function buildLevel03(): LevelData {
   g.door('2', 'r', 'gold');
   g.door('3', 'c', 'red');
   b.key(g.one('B'), 'blue');
-  b.key(g.one('G'), 'gold');
+  // Gold key: west off the gantry, swerving north, then up into a lookout.
+  const goldClimb = route(b, g.at(7, 2, 2), SIDE.LEFT, [
+    { length: 3, scale: 0.65 },
+    { towards: [0, 0, -1], degrees: 60, steps: 2, length: 5 },
+    { towards: [0, 1, 0], degrees: 90, steps: 3, length: 5 },
+    { length: 5, scale: 1.4 },
+  ]);
+  const goldLookout = goldClimb.at(-1)!;
+  b.key(goldLookout, 'gold');
+  b.addLight(goldLookout, teal, 16, 20);
+  b.robot(goldClimb[2], 'stinger');
   b.key(g.one('R'), 'red');
   reactorChamber(b, g.one('X'), SIDE.LEFT, magenta, 55);
-  exitTunnel(b, g.one('x'), SIDE.FRONT);
+  exitTunnel(b, g.one('x'), SIDE.FRONT, { towards: [0, 1, 0], degrees: 60 });
 
   lights(b, g, [
     [cyan, 3, 10, 0, 50], [cyan, 5, 6], [cyan, 9, 8], [cyan, 2, 7],

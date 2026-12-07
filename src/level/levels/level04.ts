@@ -3,7 +3,7 @@ import { GridLayout } from '../GridLayout';
 import { SIDE } from '../geometry';
 import { LevelBuilder } from '../LevelBuilder';
 import type { LevelData } from '../types';
-import { exitTunnel, lights, pickups, reactorChamber, robots } from './parts';
+import { exitTunnel, lights, pickups, reactorChamber, robots, route } from './parts';
 
 const { lime, acid, teal, amber, red } = PALETTE;
 
@@ -37,7 +37,7 @@ export function buildLevel04(): LevelData {
     '...aaatt......',
     '...a..tt......',
     '.bba..a.......',
-    '.B.a..a.aakk..',
+    '...a..a.aakk..',
     '...aaassa.kk..',
     '......ssaaa...',
   ]);
@@ -78,11 +78,22 @@ export function buildLevel04(): LevelData {
   g.door('1', 'g', 'blue');
   g.door('2', 'r', 'gold');
   g.door('3', 'c', 'red');
-  b.key(g.one('B'), 'blue');
+  // Blue key: a drop shaft through the floor, levelling out south into a sump.
+  const blueDrop = route(b, g.at(1, 7), SIDE.BOTTOM, [
+    { length: 4, scale: 0.6 },
+    { length: 6 },
+    { towards: [0, 0, 1], degrees: 90, steps: 3, length: 5 },
+    { length: 6, scale: 1.4 },
+  ]);
+  const blueSump = blueDrop.at(-1)!;
+  b.key(blueSump, 'blue');
+  b.pickup(blueSump, 'shield', [0, -1.5, 0]);
+  b.addLight(blueSump, acid, 16, 20);
+  b.robot(blueDrop[3], 'fuse');
   b.key(g.one('G'), 'gold');
   b.key(g.one('R'), 'red');
   reactorChamber(b, g.one('X'), SIDE.LEFT, red, 60);
-  exitTunnel(b, g.one('x'), SIDE.RIGHT);
+  exitTunnel(b, g.one('x'), SIDE.RIGHT, { towards: [0, 0, -1], degrees: 90 });
 
   lights(b, g, [
     [lime, 7, 10, 0, 50], [lime, 4, 5], [lime, 3, 9], [acid, 1, 7], [teal, 10, 9],
@@ -101,7 +112,7 @@ export function buildLevel04(): LevelData {
     ['bulwark', 2, 6, 3], ['fuse', 3, 6, 3],
   ]);
   pickups(b, g, [
-    ['energy', 5, 9], ['energy', 9, 10], ['shield', 1, 8, 0, [0, -1.5, 0]], ['missiles', 11, 8],
+    ['energy', 5, 9], ['energy', 9, 10], ['missiles', 11, 8],
     ['shield', 6, 6, 1], ['energy', 11, 5, 1], ['missiles', 12, 4, 1], ['shield', 9, 7, 2],
     ['energy', 6, 2, 2], ['missiles', 4, 0, 2], ['shield', 1, 6, 3], ['energy', 7, 6, 3],
   ]);

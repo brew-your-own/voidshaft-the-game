@@ -24,6 +24,8 @@ After editing a level source, run `npm run levels`: the game loads the exported 
 
 Levels 02–06 are `GridLayout` maps: one string array per floor, one character per cell, colours from the legend; robots, pickups and lights are placed by `[column, row, floor]` through `levels/parts.ts`. `tests/levels.test.ts` checks every level for solvability (blue → gold → red → reactor → exit), overlaps, flat faces and wall clearance, so run `npm test` after a layout change.
 
+Off-grid tunnels grow from free grid walls with `route()` (`levels/parts.ts`): straight legs, and bends from `LevelBuilder.curve()`, which turn towards a world direction (climb, dive, swerve). A bend rotates about one of the face's own edges, so faces stay flat even on the sheared grid; bends can't scale, so narrow or widen on straight legs. Each grid level puts one key at the end of such a tunnel, and `exitTunnel()` takes an optional bend.
+
 ## Layout
 
 | Path | What lives there |

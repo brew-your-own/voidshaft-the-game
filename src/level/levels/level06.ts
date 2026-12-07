@@ -3,7 +3,7 @@ import { GridLayout } from '../GridLayout';
 import { SIDE } from '../geometry';
 import { LevelBuilder } from '../LevelBuilder';
 import type { LevelData } from '../types';
-import { exitTunnel, lights, pickups, reactorChamber, robots } from './parts';
+import { exitTunnel, lights, pickups, reactorChamber, robots, route } from './parts';
 
 const { ice, white, cyan, blue, orange, gold, rose, red } = PALETTE;
 
@@ -42,7 +42,7 @@ export function buildLevel06(): LevelData {
     '.wwww.aahhh1ggff..',
     '.w..w.a.hhh.g..g..',
     '.bb.w.a..a..g..gx.',
-    '.Bbbbba..a..gggg..',
+    '..bbbba..a..gggg..',
     '......a..a........',
     '......a..a........',
     '......asss........',
@@ -86,11 +86,24 @@ export function buildLevel06(): LevelData {
   g.door('1', 'g', 'blue');
   g.door('2', 'r', 'gold');
   g.door('3', 'c', 'red');
-  b.key(g.one('B'), 'blue');
+  // Blue key: west out of the wing, down a bent shaft and on west to a cistern.
+  const blueDescent = route(b, g.at(1, 10), SIDE.LEFT, [
+    { length: 3, scale: 0.65 },
+    { towards: [0, -1, 0], degrees: 90, steps: 3, length: 5 },
+    { length: 6 },
+    { towards: [-1, 0, 0], degrees: 90, steps: 3, length: 5 },
+    { length: 6, scale: 1.5 },
+  ]);
+  const cistern = blueDescent.at(-1)!;
+  b.key(cistern, 'blue');
+  b.pickup(cistern, 'energy', [1, -0.8, 0]);
+  b.addLight(cistern, blue, 16, 20);
+  b.robot(blueDescent[4], 'stinger');
+  b.robot(cistern, 'fuse', [-1.5, 0, 0]);
   b.key(g.one('G'), 'gold');
   b.key(g.one('R'), 'red');
   reactorChamber(b, g.one('X'), SIDE.LEFT, red, 75);
-  exitTunnel(b, g.one('x'), SIDE.RIGHT);
+  exitTunnel(b, g.one('x'), SIDE.RIGHT, { towards: [0, 1, 0], degrees: 90 });
 
   lights(b, g, [
     [ice, 9, 14, 0, 25], [ice, 6, 11, 0, 20], [ice, 9, 11, 0, 20],

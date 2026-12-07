@@ -3,7 +3,7 @@ import { GridLayout } from '../GridLayout';
 import { SIDE } from '../geometry';
 import { LevelBuilder } from '../LevelBuilder';
 import type { LevelData } from '../types';
-import { exitTunnel, lights, pickups, reactorChamber, robots } from './parts';
+import { exitTunnel, lights, pickups, reactorChamber, robots, route } from './parts';
 
 const { amber, orange, red, rose, white } = PALETTE;
 
@@ -32,7 +32,7 @@ export function buildLevel02(): LevelData {
     '......2....ff.',
     '...aaaa1gggff.',
     '...a..a.......',
-    'Bbba..a.......',
+    '.bba..a.......',
     '...a..ss......',
     '...aaass......',
     '......x.......',
@@ -51,11 +51,23 @@ export function buildLevel02(): LevelData {
   g.door('1', 'g', 'blue');
   g.door('2', 'r', 'gold');
   g.door('3', 'c', 'red');
-  b.key(g.one('B'), 'blue');
+  // Blue key: west out of the lanes, up a bent shaft and back west into a loft.
+  const blueShaft = route(b, g.at(1, 7), SIDE.LEFT, [
+    { length: 3, scale: 0.65 },
+    { towards: [0, 1, 0], degrees: 90, steps: 3, length: 5 },
+    { length: 6 },
+    { towards: [-1, 0, 0], degrees: 90, steps: 3, length: 5 },
+    { length: 6, scale: 1.5 },
+  ]);
+  const blueLoft = blueShaft.at(-1)!;
+  b.key(blueLoft, 'blue');
+  b.pickup(blueLoft, 'shield', [0, -0.8, 0]);
+  b.addLight(blueLoft, amber, 16, 20);
+  b.robot(blueShaft[4], 'stinger');
   b.key(g.one('G'), 'gold');
   b.key(g.one('R'), 'red');
   reactorChamber(b, g.one('X'), SIDE.LEFT, red, 50);
-  exitTunnel(b, g.one('x'), SIDE.FRONT);
+  exitTunnel(b, g.one('x'), SIDE.FRONT, { towards: [0, -1, 0], degrees: 60 });
 
   lights(b, g, [
     [amber, 7, 8, 0, 50], [amber, 3, 5], [amber, 3, 9], [amber, 1, 7],
@@ -69,7 +81,7 @@ export function buildLevel02(): LevelData {
     ['bulwark', 3, 1],
   ]);
   pickups(b, g, [
-    ['energy', 5, 9], ['energy', 3, 6], ['shield', 0, 7, 0, [0, -1.5, 0]],
+    ['energy', 5, 9], ['energy', 3, 6],
     ['missiles', 11, 3, 1], ['shield', 12, 4],
     ['energy', 9, 2], ['missiles', 6, 0], ['shield', 2, 1],
   ]);

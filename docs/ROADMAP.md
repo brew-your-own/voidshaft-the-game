@@ -166,7 +166,7 @@ _Status as of 2026-11-22: milestones 1–13 are done, on `main`. Next: hand play
 - **Performance on real hardware** is unmeasured: the numbers above come from the browser pane at 1024×768. Adaptive resolution assumes a 60 Hz or faster display; on a slower display it would drop to 50%, so turn it off there.
 - **Textures:** not started, as decided.
 - **New levels unplayed by hand:** they pass the solvability and placement tests and were flown with scripted runs, but nobody has played them through. Light levels were tuned from a few screenshots only.
-- **Grid look:** the grid levels are blockier than `level01`'s hand-extruded tunnels (the shear helps). Mixing in more extruded side tunnels and rooms would add variety.
+- **Grid look:** the grid levels are blockier than `level01`'s hand-extruded tunnels (the shear helps). Each now has one key at the end of a bent off-grid tunnel (a climbing S-bend, a drop shaft, a swerve then a climb) and an exit that climbs, dives or swerves; more such tunnels, and off-grid rooms, would add variety. Bends are dead ends: closing a loop off the grid would need matching faces.
 - **Light pool popping:** in a big level a distant room can lose its lamp when 12 closer lights win the slots; it fades rather than pops, but it may be visible in long sight lines.
 
 ## Working on it

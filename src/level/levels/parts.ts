@@ -1,6 +1,6 @@
 import { PALETTE } from '../../render/palette';
 import type { GridLayout } from '../GridLayout';
-import type { LevelBuilder } from '../LevelBuilder';
+import type { CurveOptions, ExtrudeOptions, LevelBuilder } from '../LevelBuilder';
 import type { RobotType, Vec3 } from '../types';
 
 /**
@@ -23,11 +23,39 @@ export function reactorChamber(
   return { flare, chamber, back };
 }
 
-/** Exit door on `side` of `from`, then a short tunnel out of the mine. */
-export function exitTunnel(b: LevelBuilder, from: number, side: number): number {
+/** One leg of a route: a straight extrusion, or a bend (has `towards`). */
+export type RouteStep = ExtrudeOptions | CurveOptions;
+
+/**
+ * Grows an off-grid tunnel from `side` of `from`: straight legs and bends in
+ * order, all along the same side. Bends must not scale; put narrowing and
+ * widening on straight legs. Returns every new segment, first to last.
+ */
+export function route(b: LevelBuilder, from: number, side: number, steps: RouteStep[]): number[] {
+  const out: number[] = [];
+  let s = from;
+  for (const step of steps) {
+    const made = 'towards' in step ? b.curve(s, side, step) : [b.extrude(s, side, step)];
+    out.push(...made);
+    s = made[made.length - 1];
+  }
+  return out;
+}
+
+/**
+ * Exit door on `side` of `from`, then a short tunnel out of the mine; with
+ * `bend`, the tunnel turns (climbs, dives or swerves) after the door.
+ */
+export function exitTunnel(
+  b: LevelBuilder,
+  from: number,
+  side: number,
+  bend?: { towards: [number, number, number]; degrees: number },
+): number {
   const neck = b.extrude(from, side, { length: 6, scale: 0.8, color: PALETTE.white });
   b.exit(from, side);
-  const end = b.tunnel(neck, side, [{ length: 10 }, { length: 10, scale: 1.3 }]);
+  const turned = bend ? route(b, neck, side, [{ ...bend, steps: 3, length: 5 }]).at(-1)! : neck;
+  const end = b.tunnel(turned, side, [{ length: 10 }, { length: 10, scale: 1.3 }]);
   b.addLight(end, PALETTE.white, 60, 30);
   return end;
 }

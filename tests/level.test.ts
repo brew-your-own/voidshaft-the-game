@@ -85,3 +85,44 @@ describe('collideSphere', () => {
     expect(vel.z).toBe(5);
   });
 });
+
+describe('curve', () => {
+  /** A sheared cell, like the warped grid's, with a tunnel bent up off its front. */
+  function bent() {
+    const b = new LevelBuilder();
+    const verts = [
+      [0, 0, 0],
+      [8, 0.9, 0.4],
+      [8.6, 6.9, 0.1],
+      [0.6, 6, -0.3],
+      [-0.5, 0.3, 8],
+      [7.5, 1.2, 8.4],
+      [8.1, 7.2, 8.1],
+      [0.1, 6.3, 7.7],
+    ].map(([x, y, z]) => b.addVertex(new Vector3(x, y, z)));
+    const cell = b.addSegment(verts, 0xffffff);
+    const neck = b.extrude(cell, SIDE.FRONT, { length: 3, scale: 0.6 });
+    const segs = b.curve(neck, SIDE.FRONT, { towards: [0, 1, 0], degrees: 90, steps: 3, length: 4 });
+    return { level: new Level(b.build('t', cell, [0, 0, 1])), segs };
+  }
+
+  it('keeps every face flat on a sheared cell', () => {
+    const { level } = bent();
+    for (const s of level.segments) {
+      for (const side of s.sides) {
+        const [a, b, c, d] = side.quad;
+        const n = new Vector3().subVectors(b, a).cross(new Vector3().subVectors(c, a)).normalize();
+        expect(Math.abs(n.dot(new Vector3().subVectors(d, a)))).toBeLessThan(1e-6);
+      }
+    }
+  });
+
+  it('ends facing the direction it turned towards, and stays connected', () => {
+    const { level, segs } = bent();
+    expect(segs).toHaveLength(3);
+    const last = level.segments[segs[2]];
+    // Normals point into the segment, so the far face's normal points back down.
+    expect(last.sides[SIDE.FRONT].tris[0].n.y).toBeLessThan(-0.95);
+    for (const s of level.segments) expect(level.findSegment(s.center)).toBe(s.index);
+  });
+});

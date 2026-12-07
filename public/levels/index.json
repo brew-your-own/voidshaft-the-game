@@ -10,40 +10,40 @@
   {
     "id": "level02",
     "name": "Level 02 — Cinder Lanes",
-    "segments": 59,
-    "robots": 17,
+    "segments": 70,
+    "robots": 18,
     "keys": 3,
     "doors": 4
   },
   {
     "id": "level03",
     "name": "Level 03 — Glasswater Depot",
-    "segments": 77,
-    "robots": 24,
+    "segments": 86,
+    "robots": 25,
     "keys": 3,
     "doors": 4
   },
   {
     "id": "level04",
     "name": "Level 04 — Verdant Stacks",
-    "segments": 92,
-    "robots": 29,
+    "segments": 100,
+    "robots": 30,
     "keys": 3,
     "doors": 4
   },
   {
     "id": "level05",
     "name": "Level 05 — Choir of Wires",
-    "segments": 111,
-    "robots": 35,
+    "segments": 119,
+    "robots": 36,
     "keys": 3,
     "doors": 4
   },
   {
     "id": "level06",
     "name": "Level 06 — Null Spire",
-    "segments": 132,
-    "robots": 43,
+    "segments": 143,
+    "robots": 45,
     "keys": 3,
     "doors": 4
   }
